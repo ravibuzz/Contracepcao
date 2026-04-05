@@ -1,609 +1,654 @@
-import React, { useState } from 'react';
-import { CheckCircle2, XCircle, AlertCircle, BookOpen, ChevronRight, Award } from 'lucide-react';
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ENAMED - Banco de Questões</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Suavizar a animação de revelação do gabarito */
+    @keyframes slideInFromBottom {
+      from { transform: translateY(0.5rem); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-in {
+      animation: slideInFromBottom 0.3s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 font-sans selection:bg-blue-200">
 
-// --- DADOS DAS QUESTÕES (Exatamente como no original) ---
-const quizData = [
-  {
-    theme: "TEMA 1: FISIOLOGIA, TIPOS E INTERAÇÕES DOS MÉTODOS HORMONAIS",
-    questions: [
-      {
-        id: 1,
-        text: "Mulher de 36 anos, empresária, é atendida em consulta na Unidade Básica de Saúde (UBS) com desejo de iniciar planejamento familiar. Informa que não deseja engravidar nos próximos 5 anos. Como antecedentes pessoais, relata obesidade grau I e diagnóstico recente de diabetes mellitus tipo 2, em acompanhamento regular. Faz uso contínuo de tirzepatida subcutânea há 3 meses, com boa perda ponderal, além de metformina 850 mg/dia. Nega tabagismo, enxaqueca ou histórico de eventos tromboembólicos.\n\nExame físico: bom estado geral, corada, eupneica. Sinais vitais: PA 118 x 76 mmHg, FC 78 bpm, FR 16 irpm, Tax 36,6 °C, SpO2 98%, em ar ambiente. Índice de massa corporal de 32 kg/m². Exames ginecológico e das mamas sem alterações.",
-        pivot: "O método contraceptivo mais adequado e seguro a ser prescrito, considerando a recomendação da FEBRASGO para esse caso, é",
-        options: {
-          A: "o contraceptivo oral combinado de ultrabaixa dose, com monitoramento da glicemia.",
-          B: "o implante subdérmico de etonogestrel ou dispositivo intrauterino (LARC).",
-          C: "a pílula de progestagênio isolado (minipílula) com desogestrel diário.",
-          D: "o adesivo transdérmico semanal com etinilestradiol e norelgestromina."
-        },
-        answer: "B",
-        justificationCorrect: "O uso de análogos do GLP-1/GIP (como tirzepatida e semaglutida) retarda o esvaziamento gástrico, o que pode impactar a absorção de medicamentos orais, reduzindo a eficácia de pílulas anticoncepcionais e aumentando o risco de falha (gravidez indesejada). Ademais, a tirzepatida demonstrou reduzir os níveis hormonais no início do uso ou ajuste de dose. Por isso, a FEBRASGO recomenda os métodos de longa duração (LARCs), como DIUs e implante subdérmico, como primeira escolha para essas usuárias, pois não dependem da absorção gastrointestinal.",
-        justificationDistractors: "(A) Incorreta. Os métodos orais (combinados ou isolados) podem ter sua absorção prejudicada pelo efeito de retardo do esvaziamento gástrico causado pela tirzepatida.\n(C) Incorreta. Embora a via de administração progestagênica seja segura no perfil metabólico, a apresentação oral sofre do mesmo risco de má absorção gástrica induzida pela medicação para o diabetes.\n(D) Incorreta. Embora a via transdérmica desvie do trato gastrointestinal, métodos combinados contendo estrogênio apresentam maior risco cardiovascular e metabólico para pacientes com obesidade e diabetes em relação aos LARCs, além de a recomendação explícita da FEBRASGO focar nos métodos de longa duração (DIUs e implante)."
-      },
-      {
-        id: 2,
-        text: "Mulher de 22 anos, estudante universitária, comparece ao ambulatório de atenção secundária em ginecologia encaminhada para investigação de irregularidade menstrual. Relata ciclos longos (a cada 45-60 dias), aumento de pelos em face e abdome, além de acne refratária a tratamentos tópicos. Nega comorbidades ou uso de medicações contínuas.\n\nExame físico: bom estado geral, índice de massa corporal de 28 kg/m². Sinais vitais: PA 110 x 70 mmHg, FC 82 bpm, FR 14 irpm, Tax 36,4 °C. Pele com acne pápulo-pustulosa em face (grau II) e hirsutismo (índice de Ferriman-Gallwey = 10). Exame ginecológico normal. A ultrassonografia pélvica revelou ovários com aspecto micropolicístico bilateralmente. Foi estabelecido o diagnóstico de síndrome dos ovários policísticos (SOP) e optou-se pelo início de contracepção hormonal combinada.",
-        pivot: "O fármaco introduzido no tratamento que apresenta o perfil mais adequado para a queixa principal da paciente é a associação de etinilestradiol com",
-        options: {
-          A: "levonorgestrel.",
-          B: "gestodeno.",
-          C: "drospirenona.",
-          D: "medroxiprogesterona."
-        },
-        answer: "C",
-        justificationCorrect: "Para pacientes com hiperandrogenismo clínico (acne, hirsutismo) associado à Síndrome dos Ovários Policísticos (SOP), o tratamento de escolha baseia-se em contraceptivos hormonais combinados que contenham um progestagênio com perfil antiandrogênico. A drospirenona (derivada da espironolactona) bloqueia os efeitos dos andrógenos nos receptores periféricos, reduzindo a oleosidade e a acne, sendo a escolha ideal entre as apresentadas. A ciproterona também seria uma excelente opção.",
-        justificationDistractors: "(A) Incorreta. O levonorgestrel é um progestagênio de 2ª geração com alta atividade androgênica. Seu uso pode agravar queixas dermatológicas como acne e oleosidade.\n(B) Incorreta. O gestodeno é um progestagênio de 3ª geração com perfil androgênico neutro. Embora não piore a acne como o levonorgestrel, não possui o benefício terapêutico ativo contra o hiperandrogenismo que a drospirenona possui.\n(D) Incorreta. A medroxiprogesterona é frequentemente usada em métodos injetáveis trimestrais e possui efeitos colaterais relacionados a ganho de peso e alteração do perfil lipídico, não possuindo ação antiandrogênica significativa para tratar a SOP da paciente."
-      },
-      {
-        id: 3,
-        text: "Mulher de 35 anos, professora, procura a Unidade Básica de Saúde para orientação reprodutiva. Relata histórico de obesidade mórbida no passado, tratada com cirurgia bariátrica (derivação gástrica em Y de Roux / bypass gástrico) há 3 anos, com estabilização do peso. Atualmente em relacionamento estável, sem desejo reprodutivo. Nega outras doenças sistêmicas.\n\nExame físico: paciente eutrófica, abdome flácido com cicatrizes cirúrgicas prévias bem consolidadas. Sinais vitais: PA 120 x 80 mmHg, FC 74 bpm, FR 16 irpm, Tax 36,5 °C.",
-        pivot: "Quais são, respectivamente, o método contraindicado por perda de eficácia e a conduta mais adequada?",
-        options: {
-          A: "Pílula combinada oral; inserção de implante subdérmico de etonogestrel.",
-          B: "Dispositivo intrauterino de cobre; uso de anel vaginal contraceptivo.",
-          C: "Adesivo transdérmico; administração de acetato de medroxiprogesterona de depósito.",
-          D: "Implante subdérmico de etonogestrel; inserção de sistema intrauterino liberador de levonorgestrel."
-        },
-        answer: "A",
-        justificationCorrect: "O bypass gástrico em Y de Roux é uma cirurgia bariátrica mista, com componente malabsortivo severo. Mulheres submetidas a esse procedimento apresentam má absorção gastrointestinal que reduz significativamente a biodisponibilidade e a eficácia das pílulas anticoncepcionais orais, tornando o método não confiável. O ideal para essas pacientes é utilizar métodos não orais e de alta eficácia (LARCs), como o implante subdérmico de etonogestrel, o DIU de cobre ou o DIU hormonal (Mirena/Kyleena).",
-        justificationDistractors: "(B) Incorreta. O DIU de cobre atua primariamente por inflamação estéril local e não possui absorção gastrointestinal, sendo um método altamente recomendado (e não contraindicado) para pacientes pós-bariátrica.\n(C) Incorreta. O adesivo transdérmico não sofre interferência da má absorção intestinal, pois o hormônio é absorvido diretamente pela pele. Portanto, sua eficácia não é perdida após a cirurgia de bypass gástrico.\n(D) Incorreta. O implante subdérmico é altamente recomendado (e não contraindicado) por evitar o trânsito intestinal."
-      },
-      {
-        id: 4,
-        text: "Mulher de 25 anos, atendida no ambulatório de atenção secundária, deseja saber como a pílula que lhe foi prescrita previne a gravidez. Ela iniciou uso de contraceptivo oral combinado (etinilestradiol + desogestrel) na dose de 30 mcg. Questiona o médico sobre como a medicação age em seu corpo para impedir que ela menstrue de forma natural e não ovule.\n\nExame físico: sem alterações clínicas relevantes. Sinais vitais normais.",
-        pivot: "O distúrbio endócrino induzido pelo tratamento que estabelece o principal mecanismo anovulatório desse método é a",
-        options: {
-          A: "supressão contínua da secreção pulsátil do GnRH hipotalâmico, com consequente inibição do pico pré-ovulatório do hormônio luteinizante (LH) mediada pelo progestagênio.",
-          B: "atrofia endometrial crônica e espessamento do muco cervical, mediados primariamente pelo etinilestradiol, o que impede a implantação do blastocisto.",
-          C: "inibição do crescimento do folículo dominante ovariano mediada pelo efeito androgênico do desogestrel circulante.",
-          D: "inibição do pico ovulatório do hormônio folículo-estimulante (FSH) através do feedback positivo exercido pelo etinilestradiol sobre a hipófise anterior."
-        },
-        answer: "A",
-        justificationCorrect: "Nos contraceptivos hormonais combinados, o progestagênio é o principal responsável pela inibição da ovulação. Ele atua diretamente no eixo hipotálamo-hipófise via feedback negativo, inibindo a secreção pulsátil de GnRH e bloqueando o pico de LH, que é essencial para o desencadeamento da ruptura folicular (ovulação). O estrogênio entra como sinérgico inibindo o FSH e melhorando o padrão de sangramento.",
-        justificationDistractors: "(B) Incorreta. A atrofia endometrial e o espessamento do muco cervical são efeitos periféricos adicionais, não o mecanismo anovulatório central. Além disso, esses efeitos são mediados pelo progestagênio, não pelo estrogênio (cuja função principal é estabilizar o endométrio e suprimir o FSH).\n(C) Incorreta. O desogestrel é um progestagênio de 3ª geração com perfil neutro (baixa atividade androgênica), e a anovulação não decorre de efeito androgênico local no ovário, mas do bloqueio central do eixo hipotalâmico-hipofisário.\n(D) Incorreta. O estrogênio exerce feedback negativo (e não positivo) sobre a hipófise para inibir o FSH, impedindo o recrutamento e seleção folicular. O pico que desencadeia a ovulação é o do LH, inibido pelo progestagênio."
-      },
-      {
-        id: 5,
-        text: "Mulher de 19 anos, comparece à Unidade Básica de Saúde manifestando desejo de iniciar o uso de contraceptivo oral combinado (COC). Refere ciclos menstruais regulares de 28 dias. Hoje é o seu 12º dia do ciclo (sendo o dia 1 o primeiro dia de sangramento menstrual). Relata que teve relação sexual com uso de preservativo sem intercorrências nos últimos dias e deseja iniciar a pílula hoje (estratégia de quick start).\n\nExame físico: normocorada, anictérica, acianótica. Sinais vitais: PA 110 x 70 mmHg, FC 70 bpm, FR 16 irpm, Tax 36,5 °C. Teste rápido de gravidez na unidade (urina) com resultado negativo.",
-        pivot: "A conduta adequada a ser adotada na assistência, além da prescrição da pílula, é",
-        options: {
-          A: "iniciar a cartela no primeiro dia da próxima menstruação, pois a medicação não deve ser iniciada no meio do ciclo devido ao risco hemorrágico.",
-          B: "iniciar o uso do COC hoje e garantir que o método de barreira (preservativo) seja utilizado por 2 dias para atingir a eficácia ovulatória.",
-          C: "iniciar o uso do COC hoje e orientar abstinência sexual ou uso de método de barreira por 7 dias, até que a supressão do eixo esteja garantida.",
-          D: "administrar contracepção de emergência profilaticamente hoje, seguido do início da pílula após o sangramento de privação no final do mês."
-        },
-        answer: "C",
-        justificationCorrect: "O início rápido (quick start) permite que a pílula seja iniciada em qualquer dia do ciclo, desde que razoavelmente afastada a possibilidade de gravidez. No entanto, se o início do COC não ocorrer dentro dos primeiros 5 dias do ciclo menstrual (fase em que a proteção é imediata), é imperativo que a paciente utilize um método de barreira adicional (como preservativo) ou se abstenha de relações sexuais por 7 dias contínuos. Esse é o tempo necessário para o progestagênio garantir a inibição adequada do pico de LH e o espessamento do muco cervical.",
-        justificationDistractors: "(A) Incorreta. A abordagem moderna preconiza o quick start (início imediato) para melhorar a adesão, não havendo contraindicação fisiológica ou risco hemorrágico que obrigue a paciente a aguardar a próxima menstruação, desde que a gravidez seja excluída.\n(B) Incorreta. A recomendação de 2 dias de uso de preservativo de apoio aplica-se apenas para pílulas de progestagênio isolado tradicionais (como norestisterona e minipílula de levonorgestrel), cuja principal barreira é o espessamento mucoso. Para o COC, a supressão do eixo exige 7 dias.\n(D) Incorreta. Não há indicação para uso de contracepção de emergência profilática em uma paciente que relata uso correto de preservativo prévio sem falhas documentadas, o que configura medicação e efeitos colaterais desnecessários."
-      }
-    ]
-  },
-  {
-    theme: "TEMA 2: LARCs, MÉTODOS DE BARREIRA E DEFINITIVOS",
-    questions: [
-      {
-        id: 6,
-        text: "Mulher de 32 anos, nulípara, busca a Unidade Básica de Saúde para troca de método contraceptivo. Relata uso prévio de pílula combinada, mas deseja um método de longo prazo que não dependa da sua memória diária. Como história mórbida, relata dismenorreia severa secundária a foco de endometriose pélvica profunda e fluxo menstrual intensamente volumoso. Nega enxaqueca ou outras comorbidades.\n\nExame físico: estado geral preservado, mucosas normocoradas (++/4+). Sinais vitais: PA 110 x 70 mmHg, FC 80 bpm. Exame pélvico: útero em anteversoflexão, dor leve à mobilização do colo uterino.",
-        pivot: "Quais são, respectivamente, o método de longa duração (LARC) contraindicado e a melhor opção terapêutica e contraceptiva para o quadro?",
-        options: {
-          A: "Sistema intrauterino liberador de levonorgestrel (SIU); implante subdérmico de etonogestrel.",
-          B: "Implante subdérmico de etonogestrel; acetato de medroxiprogesterona de depósito trimestral.",
-          C: "Dispositivo intrauterino de cobre; sistema intrauterino liberador de levonorgestrel de 52 mg.",
-          D: "Dispositivo intrauterino de prata; dispositivo intrauterino de cobre."
-        },
-        answer: "C",
-        justificationCorrect: "O dispositivo intrauterino (DIU) de cobre está contraindicado em pacientes com dismenorreia severa e fluxo menstrual aumentado (ou doenças que causem isso, como a endometriose e adenomiose), pois seu mecanismo de inflamação estéril local tende a exacerbar cólicas e aumentar o volume menstrual. Por outro lado, o sistema intrauterino liberador de levonorgestrel (Mirena - 52mg) promove intensa atrofia endometrial, reduzindo o fluxo menstrual (levando à amenorreia em muitos casos) e atuando no tratamento clínico da dismenorreia e focos de endometriose, sendo a melhor indicação LARC para o caso.",
-        justificationDistractors: "(A) Incorreta. O SIU de levonorgestrel é, na verdade, a principal indicação terapêutica para essa paciente, não o método contraindicado.\n(B) Incorreta. O implante não tem contraindicação formal, embora o injetável trimestral (que não é um LARC) trate a endometriose, a questão pede o LARC contraindicado no primeiro termo, que é o DIU de cobre.\n(D) Incorreta. Ambos (DIU de prata e DIU de cobre) têm mecanismos essencialmente idênticos (inflamação endometrial por metais pesados não hormonais), piorando fluxo e cólica, não sendo, portanto, a terapia para o quadro de endometriose e menorragia da paciente."
-      },
-      {
-        id: 7,
-        text: "Mulher de 21 anos, atendida na Unidade Básica de Saúde após 3 meses da inserção de um implante subdérmico de etonogestrel. Apresenta-se ansiosa, com queixa de sangramento vaginal em pequena quantidade, do tipo \"borra de café\" (spotting), que ocorre quase todos os dias ao longo do último mês. Nega dor pélvica, disúria ou febre. Nega uso de outras medicações.\n\nExame físico: bom estado geral. Sinais vitais dentro da normalidade. Implante palpável na face interna do braço não dominante, sem sinais flogísticos no local de inserção. Especular: sangramento discreto fluindo pelo orifício externo do colo, sem lesões aparentes.",
-        pivot: "A conduta adequada frente à queixa principal da paciente é",
-        options: {
-          A: "retirar o implante imediatamente, pois o sintoma indica rejeição corporal ao dispositivo e risco aumentado de doença inflamatória pélvica.",
-          B: "tranquilizar a paciente e orientar que o sangramento irregular é o efeito adverso mais comum e esperado do método, oferecendo manejo clínico sintomático se desejado.",
-          C: "associar o uso de contraceptivo oral combinado permanentemente para estabilizar o endométrio, mantendo a eficácia do implante inalterada.",
-          D: "investigar perfuração uterina ou deslocamento do implante através de ultrassonografia com Doppler colorido do braço e da pelve."
-        },
-        answer: "B",
-        justificationCorrect: "O implante subdérmico de etonogestrel é o método contraceptivo mais eficaz do mercado (Índice de Pearl de 0,05). No entanto, o seu principal efeito colateral e a principal causa de descontinuação é a alteração do padrão de sangramento, variando de amenorreia a sangramentos irregulares prolongados (spotting), devido à atrofia endometrial induzida pelo uso isolado de progesterona contínua sem a estabilização estrogênica. A conduta inicial é sempre o aconselhamento (que deve ocorrer antes da inserção) e a tranquilização da paciente de que isso não representa risco à saúde.",
-        justificationDistractors: "(A) Incorreta. O sangramento não é sinal de rejeição sistêmica, infecção ou DIP. A retirada só deve ser feita se, após aconselhamento e manejo clínico (como AINEs ou curso curto de estrogênio se não houver contraindicação), a paciente achar o sangramento intolerável.\n(C) Incorreta. O uso de contraceptivo oral não deve ser associado permanentemente. Pode-se usar um curso curto (ciclo temporário) para controle de um sangramento prolongado muito incômodo, mas não de forma contínua por todo o tempo do implante (3 anos).\n(D) Incorreta. O implante é subdérmico no braço, impossibilitando qualquer risco de \"perfuração uterina\". O dispositivo foi palpado in loco, dispensando ultrassonografia de braço ou pelve para rastrear migrações fantasiosas."
-      },
-      {
-        id: 8,
-        text: "Mulher de 23 anos, G2P2A0, comparece à Unidade Básica de Saúde solicitando laqueadura tubária. Seu filho mais novo tem 2 anos e ela afirma convicção absoluta de não desejar mais filhos, mesmo após aconselhamento exaustivo sobre a irreversibilidade do procedimento e a eficácia superior dos LARCs. A paciente tem união estável e informa que seu companheiro é contrário à cirurgia, recusando-se a assinar qualquer documento de consentimento.\n\nExame físico: bom estado geral. Sinais vitais: PA 110 x 70 mmHg, FC 74 bpm, FR 18 irpm, Tax 36,6 °C. Capacidade civil plena preservada.",
-        pivot: "Com base na atual Lei do Planejamento Familiar brasileira, é correto afirmar que a paciente",
-        options: {
-          A: "não tem direito à esterilização cirúrgica, pois possui menos de 25 anos de idade.",
-          B: "tem direito ao procedimento desde que obtenha autorização judicial, para suprir a recusa de consentimento por parte de seu cônjuge.",
-          C: "tem direito à laqueadura, pois possui dois filhos vivos, não sendo exigido o consentimento do cônjuge, devendo aguardar um período mínimo de reflexão de 60 dias.",
-          D: "não tem direito ao procedimento, pois a lei atual exige que a capacidade reprodutiva do casal seja discutida em conjunto na atenção primária."
-        },
-        answer: "C",
-        justificationCorrect: "As recentes alterações na Lei do Planejamento Familiar no Brasil flexibilizaram e modernizaram as regras para a laqueadura e vasectomia. Atualmente, exige-se que a pessoa tenha capacidade civil plena e idade mínima de 21 anos (antes era 25) OU, no mínimo, dois filhos vivos (não precisando preencher os dois critérios simultaneamente). Além disso, foi retirada a exigência obrigatória da autorização (assinatura) do cônjuge. A única obrigatoriedade processual é o período de reflexão de 60 dias entre a manifestação de vontade e o ato cirúrgico, tempo este focado no aconselhamento sobre os LARCs. Como ela tem 2 filhos vivos (e 23 anos, o que já garante o primeiro critério), atende plenamente aos requisitos legais.",
-        justificationDistractors: "(A) Incorreta. A idade mínima atual pela lei é de 21 anos. Além disso, a paciente tem dois filhos vivos, o que a qualifica pelo critério de prole independentemente da idade.\n(B) Incorreta. A autorização do cônjuge ou parceiro foi revogada da lei, não sendo mais exigida para a esterilização de nenhum dos sexos. A decisão é focada exclusivamente na autonomia da paciente.\n(D) Incorreta. Embora o debate conjugal seja ideal do ponto de vista do aconselhamento em saúde da família, não é um impeditivo jurídico para a realização do procedimento na mulher autônoma e capaz."
-      },
-      {
-        id: 9,
-        text: "Homem de 34 anos, metalúrgico, retorna à Unidade Básica de Saúde 15 dias após ser submetido à vasectomia, procedimento cirúrgico transcorrido sem intercorrências no ambulatório municipal. O paciente está assintomático, sem dor ou hematoma escrotal, e questiona o médico de família se já pode abandonar o uso do preservativo nas relações com a esposa, que parou de tomar a pílula anticoncepcional na semana anterior.\n\nExame físico: bolsa escrotal indolor à palpação, ferida cirúrgica cicatrizada.",
-        pivot: "O próximo passo na condução desse caso é",
-        options: {
-          A: "liberar a relação sexual sem método contraceptivo adicional, uma vez que a secção bilateral dos ductos deferentes garante azoospermia imediata no leito distal.",
-          B: "orientar que o paciente deve continuar usando método de barreira até que realize um espermograma, pois pode haver espermatozoides viáveis nos ductos remanescentes por semanas.",
-          C: "encaminhar o paciente à urologia para avaliação da viabilidade da vasovasostomia, devido ao risco de arrependimento precoce associado à sua faixa etária.",
-          D: "solicitar exame de testosterona total e livre, a fim de garantir que não houve complicação testicular secundária com impacto hormonal."
-        },
-        answer: "B",
-        justificationCorrect: "A vasectomia envolve a secção dos ductos deferentes, mas os espermatozoides armazenados nas vesículas seminais e nos trajetos distais à ligadura ainda podem ser viáveis no ejaculado por várias semanas ou ejaculações (tipicamente de 20 a 30 ejaculações ou 3 meses após a cirurgia). Por essa razão, a eficácia definitiva do procedimento depende da comprovação da azoospermia (ausência de espermatozoides) por meio de um espermograma de controle. Até essa confirmação, um método contraceptivo de apoio é indispensável.",
-        justificationDistractors: "(A) Incorreta. Não ocorre azoospermia imediata. O risco de gravidez nas primeiras semanas pós-vasectomia sem proteção é substancial.\n(C) Incorreta. O paciente não manifestou arrependimento, apenas solicitou liberação para ter relações sem preservativo.\n(D) Incorreta. A cirurgia envolve os ductos deferentes, que são a via de excreção exócrina. A função endócrina (produção de testosterona) pelos testículos e a função erétil permanecem preservadas, sem indicação para dosagem laboratorial rotineira de andrógenos."
-      },
-      {
-        id: 10,
-        text: "Mulher de 26 anos, advogada, procura a Unidade de Pronto Atendimento (UPA) referindo ter sofrido o rompimento do preservativo durante relação sexual com parceiro casual há aproximadamente 96 horas (4 dias). A paciente está desesperada para evitar a gestação. Relata ciclos regulares. Como antecedentes, possui diagnóstico de tromboembolismo venoso (TVP) há 2 anos, ocorrido após imobilização ortopédica prolongada.\n\nExame físico: ansiosa, mas clinicamente estável. Sinais vitais: PA 118 x 78 mmHg, FC 88 bpm.",
-        pivot: "O diagnóstico preventivo prioritário e a conduta clínica mais adequada são, respectivamente, a necessidade de contracepção de emergência e",
-        options: {
-          A: "prescrição imediata da pílula combinada em esquema Yuzpe, independentemente da TVP prévia.",
-          B: "prescrição de levonorgestrel oral (1,5 mg em dose única), sendo o método mais eficaz existente na janela atual.",
-          C: "o encaminhamento para inserção de dispositivo intrauterino (DIU) de cobre em até 5 dias do coito.",
-          D: "o esclarecimento de que o tempo hábil para intervenção medicamentosa e dispositivo mecânico já se esgotou (limite de 72 horas)."
-        },
-        answer: "C",
-        justificationCorrect: "O dispositivo intrauterino (DIU) de cobre pode ser utilizado como o método de contracepção de emergência mais eficaz existente quando inserido até o 5º dia (120 horas) após a relação sexual desprotegida. Além de evitar a gestação daquele coito (promovendo forte alteração endometrial e citotoxicidade aos espermatozoides antes da implantação), ele servirá como método contínuo de altíssima eficácia a longo prazo. É ideal para esta paciente que já passou da fase de melhor eficácia das pílulas hormonais e possui histórico trombótico (TVP).",
-        justificationDistractors: "(A) Incorreta. O esquema Yuzpe (altas doses de estrogênio e progesterona em pílulas comuns) é o método hormonal de emergência com menor eficácia, com mais efeitos colaterais (náusea intensa) e, especialmente, seria contraindicado (Categoria 4) nesta paciente devido ao seu histórico pregresso de TVP documentado.\n(B) Incorreta. Embora o levonorgestrel possa ser usado fora da bula até o 5º dia, a sua eficácia cai drasticamente após 72h. O DIU de cobre é de longe o método mais eficaz (quase 100%) em qualquer dia até o limite de 5 dias (120h).\n(D) Incorreta. Os métodos de emergência podem ser prescritos após 72 horas, sendo a janela aceitável até 120 horas (5 dias)."
-      }
-    ]
-  },
-  {
-    theme: "TEMA 3: CRITÉRIOS DE ELEGIBILIDADE (OMS/CDC) E CASOS COMPLEXOS",
-    questions: [
-      {
-        id: 11,
-        text: "Mulher de 35 anos, arquiteta, procura a Unidade de Pronto Atendimento (UPA) com queixa de cefaleia hemicraniana pulsátil, fotofobia e escotomas cintilantes no campo visual iniciados 30 minutos antes da dor. Relata possuir esse padrão de crises dolorosas (com alterações visuais precedentes) desde a adolescência, ocorrendo cerca de duas vezes ao mês. Nos antecedentes farmacológicos, relata ter iniciado uso de um novo método contraceptivo prescrito por médico particular há 2 semanas.\n\nExame físico: estado geral preservado, fácies de dor. Sinais vitais: PA 140 x 90 mmHg, FC 86 bpm. Exame neurológico sem déficits focais além das queixas visuais momentâneas.",
-        pivot: "O fármaco introduzido no tratamento que representa erro de prescrição (contraindicação categoria 4 pela OMS) pelo histórico dessa paciente é",
-        options: {
-          A: "o implante subdérmico de etonogestrel.",
-          B: "o contraceptivo oral combinado de baixa dose (etinilestradiol).",
-          C: "a pílula de progestagênio isolado (desogestrel).",
-          D: "o sistema intrauterino liberador de levonorgestrel."
-        },
-        answer: "B",
-        justificationCorrect: "O caso descreve uma paciente clássica portadora de enxaqueca com aura (escotomas cintilantes que precedem a dor). Os Critérios de Elegibilidade Médica (OMS/CDC) classificam a enxaqueca com aura como Categoria 4 (risco inaceitável à saúde, contraindicação absoluta) para todos os contraceptivos hormonais combinados que contenham estrogênio sintético (como o etinilestradiol). O uso de estrogênio por essas pacientes multiplica dramaticamente o risco de Acidente Vascular Cerebral Isquêmico (AVCi).",
-        justificationDistractors: "(A), (C) e (D) Incorretas. O implante, a pílula de progestagênio isolado e o DIU hormonal (Mirena) são métodos compostos unicamente por progestina, sem adição de estrogênio. Dessa forma, não afetam de forma significativa o risco de AVC em usuárias com enxaqueca, sendo frequentemente classificados como Categoria 1 ou 2 pela OMS, o que os torna métodos ideais de substituição."
-      },
-      {
-        id: 12,
-        text: "Mulher de 42 anos, operadora de telemarketing, é atendida pelo médico de família e comunidade para renovação da receita de sua pílula anticoncepcional, que usa desde os 25 anos sem pausa (etinilestradiol 30 mcg + levonorgestrel). Durante a anamnese, informa fumar um maço de cigarros (20 unidades) por dia. Queixa-se de cansaço eventual, mas nega dor torácica.\n\nExame físico: paciente eutrófica. Sinais vitais: PA 130 x 85 mmHg, FC 82 bpm, FR 18 irpm, Tax 36,4 °C, SpO2 96% em ar ambiente. Exame respiratório com leve murmúrio vesicular diminuído em bases bilatarais, sem ruídos adventícios. Ritmo cardíaco regular em 2 tempos.",
-        pivot: "A conduta adequada a ser adotada na assistência, considerando os critérios do CDC (2024)/OMS, é",
-        options: {
-          A: "manter a prescrição atual, pois a idade da paciente isolada do tabagismo não atinge os critérios de risco absoluto para infarto do miocárdio.",
-          B: "prescrever o adesivo transdérmico, visto que este evitará a passagem hepática de primeira passagem, contornando o risco vascular.",
-          C: "suspender imediatamente o contraceptivo hormonal combinado e indicar um dispositivo intrauterino de cobre ou método contendo apenas progestagênio.",
-          D: "orientar a redução do tabagismo para 10 cigarros diários e associar AAS infantil para proteger o endotélio, mantendo a pílula atual."
-        },
-        answer: "C",
-        justificationCorrect: "A associação de idade igual ou superior a 35 anos com o tabagismo intenso (15 ou mais cigarros por dia) constitui Categoria 4 (contraindicação absoluta) para os métodos combinados contendo estrogênio. Essa restrição rigorosa ocorre devido ao alto risco sinérgico de eventos tromboembólicos arteriais, notadamente Acidente Vascular Cerebral (AVC) e Infarto Agudo do Miocárdio (IAM). A conduta mandatória do médico é suspender o método e propor uma alternativa não estrogênica (progesterona isolada) ou não hormonal (DIU de cobre).",
-        justificationDistractors: "(A) Incorreta. Tabagismo e idade avançada somam riscos altíssimos. Mais de 35 anos + fumo (mesmo que leve, mas principalmente se intenso) bloqueia a prescrição de combinados (Cat 4).\n(B) Incorreta. O adesivo transdérmico possui etinilestradiol e progestina, gerando exposição sistêmica ao estrogênio. Pelo contrário, as evidências indicam que a biodisponibilidade e os picos de estrogênio no adesivo podem representar um risco vascular até maior que as pílulas orais.\n(D) Incorreta. Jamais se \"compensa\" uma contraindicação absoluta da categoria 4 com medicamentos profiláticos adicionais na Atenção Primária. A interrupção imediata da exposição ao risco primário (o estrogênio sintético) é o protocolo correto."
-      },
-      {
-        id: 13,
-        text: "Mulher de 28 anos, analista de sistemas, comparece a um ambulatório de ginecologia de um hospital terciário especializada em patologias de risco. Foi encaminhada pela reumatologia. É portadora de Lúpus Eritematoso Sistêmico (LES) grave com manifestação renal em remissão e histórico de eventos vasculares no passado. Traz exames laboratoriais recentes.\n\nExame físico: fácies com leve eritema malar. Sinais vitais: PA 145 x 90 mmHg, FC 78 bpm.",
-        table: {
-          headers: ["Exame", "Resultado", "Valor de referência"],
-          rows: [
-            ["Anticorpo anticardiolipina IgG", "92 GPL", "< 15 GPL"],
-            ["Anticoagulante lúpico", "Positivo", "Negativo"],
-            ["Beta-2 glicoproteína I", "Reagente", "Não reagente"]
-          ]
-        },
-        pivot: "A hipótese diagnóstica sistêmica da paciente e a primeira linha de tratamento para contracepção neste momento são, respectivamente,",
-        options: {
-          A: "nefropatia diabética; pílula de progestagênio isolado.",
-          B: "lúpus eritematoso sistêmico com anticorpos antifosfolipídeos positivos; dispositivo intrauterino de cobre.",
-          C: "síndrome dos ovários policísticos tardia; sistema intrauterino liberador de levonorgestrel.",
-          D: "trombofilia hereditária (Fator V de Leiden); acetato de medroxiprogesterona injetável."
-        },
-        answer: "B",
-        justificationCorrect: "A paciente possui LES associado a anticorpos marcadores da Síndrome do Anticorpo Antifosfolipídeo (SAF), uma potente trombofilia adquirida (anticardiolipina, anticoagulante lúpico e beta-2 glicoproteína positivos). De acordo com os critérios da OMS/CDC, o Lúpus com anticorpo antifosfolipídeo positivo ou desconhecido é Categoria 4 (proibido) para métodos combinados (estrogênio) E é também Categoria 3 ou 4 para métodos só de progestagênio, uma vez que qualquer hormônio gera risco inaceitável ou excessivo de piora trombótica arterial e venosa neste cenário particular. A única escolha clínica segura e de alta eficácia classificada como Categoria 1 é o DIU de Cobre.",
-        justificationDistractors: "(A) Incorreta. Os achados laboratoriais e clínicos são de LES e anticorpo antifosfolipídeo, não nefropatia diabética, e os hormônios (mesmo os apenas progestagênicos) não são de primeira linha na SAF.\n(C) Incorreta. O diagnóstico na base da doença não é SOP, e o Mirena contém progesterona, que deve ser evitada como primeira linha na usuária com anticorpos da SAF altamente positivos.\n(D) Incorreta. A SAF é uma trombofilia adquirida (ligada ao lúpus), não hereditária como o Fator V de Leiden. Além disso, o injetável trimestral (AMPA) é o progestagênio de pior perfil vascular, não indicado neste caso."
-      },
-      {
-        id: 14,
-        text: "Mulher de 39 anos, G0P0A0, comparece ao ambulatório para acompanhamento ginecológico. Recebeu diagnóstico de carcinoma ductal infiltrante de mama direita há dois meses. Atualmente, encontra-se em quimioterapia neoadjuvante, aguardando cirurgia e posterior radioterapia. Está com vida sexual ativa, usando coito interrompido, mas deseja um método mais eficaz por estar preocupada com os riscos teratogênicos do tratamento sistêmico atual.\n\nExame físico: alopecia secundária, mama direita com nódulo palpável indolor endurecido de 3 cm. Sinais vitais e demais aparelhos sem alterações.",
-        pivot: "O exame complementar para controle oncológico e a conduta contraceptiva recomendada pelo médico de família e comunidade devem ser, respectivamente,",
-        options: {
-          A: "ultrassonografia pélvica de rotina; início de contraceptivo oral de baixa dose hormonal (15 mcg de etinilestradiol).",
-          B: "mamografia e core biopsy prévias; inserção de dispositivo intrauterino (DIU) de cobre.",
-          C: "Papanicolaou semestral; administração de injeção trimestral de medroxiprogesterona.",
-          D: "pesquisa de mutações BRCA 1 e 2; aplicação de adesivo transdérmico para garantir eficácia sistêmica sem sobrecarga gástrica."
-        },
-        answer: "B",
-        justificationCorrect: "O câncer de mama atual é uma das mais importantes contraindicações formais para terapias hormonais da ginecologia. Sendo o câncer de mama sensível a esteróides reprodutivos, a OMS classifica o câncer de mama atual como CATEGORIA 4 para TODOS os métodos hormonais, quer combinados (com estrogênio), quer os contendo exclusivamente progestagênio (como minipílula, implante, DIU hormonal ou injetáveis). Portanto, a paciente necessita obrigatoriamente de um método não hormonal. O DIU de cobre é de altíssima eficácia, reversível (LARC), seguro e Categoria 1 (sem restrição). O seguimento mamário prévio no caso dela exigiu mamografia e biópsia (core biopsy), padrões de investigação.",
-        justificationDistractors: "(A), (C) e (D) Incorretas. O uso de pílulas combinadas (etinilestradiol), injeções de progestagênio (medroxiprogesterona) ou adesivos transdérmicos injetará na corrente sanguínea hormônios (estrogênio e/ou progesterona) que encontram contraindicação absoluta (Categoria 4) pela potencial exacerbação de replicação celular em tumores de mama hormônio-dependentes."
-      },
-      {
-        id: 15,
-        text: "Lactante de 25 anos, com bebê nascido de parto vaginal sem intercorrências há 20 dias (puerpério). A criança encontra-se em aleitamento materno exclusivo. A paciente procura a UBS preocupada em não engravidar novamente tão rápido. Refere que já voltou a manter relações sexuais com seu marido e pede para retomar sua pílula combinada que utilizava antes da gestação.\n\nExame físico: bom estado geral. Sinais vitais dentro dos limites normais. Mamas túrgidas, sem fissuras. Abdome flácido, sem dor palpável. Útero intrapélvico, loquiação serosa habitual.",
-        pivot: "O diagnóstico em planejamento familiar e a conduta adequada a ser adotada na assistência são",
-        options: {
-          A: "contraindicação ao estrogênio pelo risco trombótico pós-parto; prescrição de implante subdérmico ou pílula apenas de progestagênio.",
-          B: "segurança do uso de estrogênio após 15 dias do parto; retorno à pílula combinada com observação da livre demanda da lactação.",
-          C: "ineficácia dos métodos orais no puerpério; encaminhamento para laqueadura tubária de intervalo após reflexão.",
-          D: "proteção total do método da lactação e amenorreia isolado nos 6 primeiros meses; orientação e alta ambulatorial sem métodos mecânicos ou químicos."
-        },
-        answer: "A",
-        justificationCorrect: "O puerpério imediato e mediato até 21 dias compreende um estado hipercoagulável agudo severo para a mulher (risco fisiológico de trombose pós-parto). Quando associado à lactação nos primeiros 42 dias (6 semanas), o uso de estrogênio encontra contraindicação absoluta (Categoria 4) pelo efeito nefasto no volume/qualidade do leite e pelo alto risco de tromboembolismo venoso (TVP/TEP). Métodos que contêm exclusivamente progestagênio (minipílula, injetável trimestral ou implante) são altamente seguros (Categoria 1 ou 2) e não afetam o aleitamento materno, sendo a conduta correta.",
-        justificationDistractors: "(B) Incorreta. O estrogênio é Categoria 4 (proibido) em lactantes antes das primeiras 6 semanas pós-parto, segundo a OMS e CDC, por motivos pró-trombóticos e supressão da lactação mediada pela queda da prolactina induzida pelo estrogênio artificial.\n(C) Incorreta. Os métodos orais não são ineficazes no pós-parto, desde que se utilize a classe certa (apenas progestagênio). Além disso, a laqueadura requer um período longo de reflexão e não é o tratamento imediato a ser prescrito sem testar LARCs reversíveis em uma paciente de 25 anos recém-parida.\n(D) Incorreta. Embora o LAM (método da lactação e amenorreia) possua alta eficácia (98%) quando em aleitamento materno exclusivo e sob amenorreia, o seu índice de falha \"habitual/comum\" em populações não controladas salta para níveis inaceitáveis de segurança para um planejamento rigoroso. A paciente exigiu e merece um método altamente eficaz agregado (como LARC de progesterona ou DIU de cobre) caso ela deseje."
-      }
-    ]
-  },
-  {
-    theme: "TEMA 4: SAÚDE MENTAL PUERPERAL E RASTREAMENTO ONCOLÓGICO",
-    questions: [
-      {
-        id: 16,
-        text: "Mulher de 26 anos, primípara, traz seu recém-nascido (RN) de 6 dias de vida para a primeira consulta de puericultura na Unidade Básica de Saúde. O médico de família e comunidade observa que a mãe se encontra visivelmente emocionada, chorando algumas vezes durante a anamnese. Relata que se sente \"insegura\" sobre se tem capacidade de ser mãe, embora o RN esteja bem cuidado, limpo e mamando no peito vigorosamente. Ela informa estar dormindo mal, mas mantém bom vínculo com o bebê.\n\nExame físico (mãe): bom estado geral, lúcida, mamas túrgidas, loquiação fisiológica.",
-        pivot: "A principal hipótese diagnóstica psiquiátrica e o tratamento de escolha são",
-        options: {
-          A: "depressão pós-parto leve; início de fluoxetina e desmame.",
-          B: "disforia puerperal (Baby Blues); acolhimento empático e observação cuidadosa.",
-          C: "psicose puerperal incipiente; internação compulsória e haloperidol.",
-          D: "transtorno de estresse pós-traumático pós-parto; psicoterapia cognitivo-comportamental focada no trauma cirúrgico."
-        },
-        answer: "B",
-        justificationCorrect: "O quadro descreve a clássica Disforia Puerperal ou Baby Blues. Trata-se de um evento transitório, extremamente comum (afeta até 80% das mulheres) de choro fácil, labilidade emocional e ansiedade que ocorre na primeira semana pós-parto (tipicamente 3º ao 5º dia). A mãe sofre com os desafios hormonais, porém preserva completamente o autocuidado e o forte vínculo de responsabilidade amorosa com a criança. É uma condição benigna, autolimitada (dura semanas no máximo), e a conduta não requer farmacologia: foca no acolhimento familiar e profissional.",
-        justificationDistractors: "(A) Incorreta. Para configurar a Depressão Pós-Parto (DPP), os sintomas (que são mais graves, patológicos, com perda de interesse ou culpa profunda e impacto no cuidado do RN) precisam durar ou ser investigados por mais de 2 semanas após o parto, exigindo pontuação alta na escala de Edimburgo, o que difere dos meros 6 dias e da boa interação vistas neste caso.\n(C) Incorreta. A psicose puerperal é marcada por alucinações, delírios e grave perda do contato com a realidade, frequentemente com comportamento de desconfiança com a criança (risco de infanticídio), quadro em que a internação seria cogitada, diferente desse quadro brando.\n(D) Incorreta. Não houve relato de parto traumático (violência obstétrica, risco de morte na mesa) e os sintomas não remetem a revivescência de eventos traumáticos específicos ou esquiva do evento, fugindo do diagnóstico de TEPT."
-      },
-      {
-        id: 17,
-        text: "Mulher de 33 anos, com lactente de 2 meses nascido a termo, procura atendimento na Unidade Básica de Saúde. Relata tristeza profunda e falta de prazer em atividades que antes gostava desde o primeiro mês pós-parto. O marido afirma que a paciente quase não interage com o filho e relata choros constantes e culpa diária. A paciente atingiu pontuação 16 no rastreamento utilizando a Escala de Depressão Pós-Natal de Edimburgo (EPDS).\n\nExame físico: higiene pessoal preservada mas com fácies de angústia. Sem demais alterações.",
-        pivot: "A hipótese diagnóstica, a ferramenta utilizada e a primeira linha de tratamento medicamentoso compatível com amamentação são, respectivamente,",
-        options: {
-          A: "psicose puerperal; avaliação de Edinburgh; carbonato de lítio.",
-          B: "transtorno bipolar puerperal; rastreio de Edimburgo; ácido valproico.",
-          C: "disforia puerperal; questionário de Edimburgo; observação sem medicação.",
-          D: "depressão pós-parto; Escala de Edimburgo (EPDS); Inibidor Seletivo de Recaptação de Serotonina (ISRS)."
-        },
-        answer: "D",
-        justificationCorrect: "O quadro aponta para Depressão Pós-Parto (DPP), condição patológica marcada por desinteresse grave, isolamento e desconexão prolongada com o recém-nascido, ultrapassando os limites fisiológicos do baby blues e perdurando meses a fio. A Escala de Depressão Pós-Natal de Edimburgo (EPDS) é a ferramenta de ouro de rastreio (pontuações geralmente > 10 a 13 indicam suspeita/gravidade alta). O tratamento engloba suporte psicoterápico e a introdução segura na lactação de ISRS (Inibidores Seletivos de Recaptação de Serotonina, como a sertralina).",
-        justificationDistractors: "(A) Incorreta. Não existe relato de alucinações de comando ou estado confusional que determinem a psicose puerperal, cujo tratamento inclui antipsicóticos.\n(B) Incorreta. Transtorno bipolar demandaria episódios de mania (euforia extrema, grandiosidade, perda de sono compensada) que não estão presentes no relato, além de estabilizadores de humor que não são primeira linha para sintomas exclusivamente depressivos na DPP comum.\n(C) Incorreta. O quadro ultrapassou o período das primeiras semanas (baby blues é transitório nos primeiros dias) e apresenta intensidade morbosa com alta pontuação em escala (16), impedindo a observação isolada que configuraria negligência em saúde mental."
-      },
-      {
-        id: 18,
-        text: "Mulher de 53 anos, funcionária pública, assintomática, sem histórico pessoal ou familiar em parentes de primeiro grau de neoplasia de mama ou útero, chega à UBS para consulta de rotina clínica. Informa que nunca fez exame mamário em sua vida pois não sente dor ou nódulos. Traz um ultrassom pélvico de rotina pedido pelo médico do trabalho com laudo normal.\n\nExame físico: mamas flácidas, simétricas, sem abaulamentos ou retrações de pele, mamilos evertidos, sem secreção ou nódulos palpáveis em mamas e axilas.",
-        pivot: "O médico de família e comunidade deve, para garantir o correto rastreamento (prevenção secundária) do câncer de mama preconizado pelo Ministério da Saúde,",
-        options: {
-          A: "ensinar a paciente a realizar o autoexame das mamas mensalmente para detecção precoce sem necessidade de radiação profilática nesta faixa etária.",
-          B: "solicitar ultrassonografia mamária anual, visto que ela não tem histórico familiar e o exame emite menos radiação e é mais preciso para mamas densas.",
-          C: "solicitar mamografia bilateral de rastreamento com recomendação de retorno em dois anos caso o laudo seja negativo (BI-RADS 1 ou 2).",
-          D: "encaminhar a paciente para realizar biópsia axilar, pois a idade constitui fator de risco iminente, sendo a mamografia de pouco valor diagnóstico atual."
-        },
-        answer: "C",
-        justificationCorrect: "As diretrizes do Ministério da Saúde para o rastreamento do câncer de mama em mulheres de risco habitual (como a paciente descrita, sem histórico genético/familiar forte) preconizam a realização da mamografia bilateral de rastreio bienal (a cada 2 anos), destinada a mulheres assintomáticas entre a faixa etária de 50 a 69 anos.",
-        justificationDistractors: "(A) Incorreta. O autoexame das mamas não é preconizado como estratégia de saúde pública para rastreamento populacional visando à redução de mortalidade, pois falha em detectar lesões precoces impalpáveis, além de não substituir o exame físico clínico ou a mamografia.\n(B) Incorreta. A ultrassonografia de mama NÃO é método de rastreamento populacional preconizado para a população geral assintomática. Sua indicação concentra-se em complemento diagnóstico para mamas densas visibilizadas em mamografia anterior, investigação de cistos e em pacientes jovens palpando nódulos.\n(D) Incorreta. Uma biópsia é um procedimento de alta invasividade reservado para pacientes com alta suspeição clínica ou achados de imagem anormais em exames focais (BI-RADS 4 ou 5), não sendo um mecanismo diagnóstico inicial em pacientes assintomáticas sob suspeita nula."
-      },
-      {
-        id: 19,
-        text: "Mulher de 58 anos, dona de casa, acompanhada no ambulatório de mastologia após ter sido referenciada da UBS. A paciente traz laudo e imagens de mamografia realizada há duas semanas no rastreamento bianual padrão. O laudo da mamografia classifica o exame sob a classificação de BI-RADS 4, apresentando um aglomerado de microcalcificações pleomórficas em quadrante superior externo da mama direita.\n\nExame físico: mamas assintomáticas, sem nódulos dominantes detectáveis à palpação rigorosa.",
-        pivot: "O diagnóstico em potencial e o próximo passo na condução desse caso é",
-        options: {
-          A: "nódulo provavelmente benigno; repetição da mamografia em 6 meses para avaliar mudança no crescimento.",
-          B: "suspeita de malignidade (carcinoma); indicação imediata de biópsia da mama acometida (por Core Biopsy ou Mamotomia).",
-          C: "mama densa inconclusiva; solicitação de ultrassonografia com Doppler da mama direita para elucidação de fluxo.",
-          D: "câncer confirmado localmente; programação imediata de mastectomia radical seguida de radioterapia para tratamento cirúrgico curativo."
-        },
-        answer: "B",
-        justificationCorrect: "O sistema BI-RADS consolida a suspeita e guia condutas rigorosas no rastreio do câncer mamário. Um achado do tipo BI-RADS 4 denota \"suspeita de malignidade\" e, independentemente de palpação tátil clínica, exige obrigatoriamente a realização de um exame histopatológico por meio de biópsia para confirmação definitiva da neoplasia. Os métodos indicados são biópsias de fragmento (Core Biopsy) ou assistida a vácuo (Mamotomia), dependendo da indicação do serviço guiada por estereotaxia.",
-        justificationDistractors: "(A) Incorreta. Repetir exame com janela de observação semestral (6 meses) é a conduta canônica para achados BI-RADS 3 (provavelmente benigno), não se aplicando à suspeita forte categorizada pela lesão número 4.\n(C) Incorreta. Um achado inconclusivo que exigiria comparação prévia ou imagem auxiliar extra por déficit visual corresponde ao padrão da categoria BI-RADS 0.\n(D) Incorreta. A categoria que define o diagnóstico de \"Câncer confirmado/já atestado por biópsia prévia\" é a BI-RADS 6. Um achado radiográfico BI-RADS 4, por si só, é suspeito, exigindo confirmação por anátomo-patológico antes de procedimentos agressivos cirúrgicos mutiladores."
-      },
-      {
-        id: 20,
-        text: "Mulher de 31 anos, vendedora, sem comorbidades clínicas conhecidas, vem à UBS mostrar laudo do Papanicolaou realizado há 1 mês, exame que foi feito de rotina durante a coleta de material pelo enfermeiro da unidade de saúde. Relata sexarca aos 18 anos.\n\nExame físico geral e ginecológico: sem lesões verrucosas vulvares; colposcopia maciça revela colo eutrófico, orifício externo em fenda.",
-        table: {
-          headers: ["Exame", "Resultado", "Valor de referência"],
-          rows: [
-            ["Citologia oncótica cervical (Papanicolaou)", "Lesão intraepitelial escamosa de alto grau (HSIL)", "Negativo para malignidade"]
-          ]
-        },
-        pivot: "A conduta médica adequada nesse caso é",
-        options: {
-          A: "repetir o exame citopatológico em 6 meses para confirmação, por suspeitar de reação inespecífica relacionada a processo inflamatório.",
-          B: "orientar cauterização química do colo de útero em consultório com ácido tricloroacético (ATA), devido ao foco condilomatoso da etiologia HPV presumida.",
-          C: "encaminhar a paciente para a atenção secundária onde será realizada colposcopia imediata devido ao elevado risco de neoplasia maligna ou invasão.",
-          D: "solicitar exame de pesquisa de genotipagem de DNA para HPV e prescrever creme de estrogênio vaginal se as variantes não forem oncogênicas."
-        },
-        answer: "C",
-        justificationCorrect: "O rastreamento do câncer de colo uterino através do exame Papanicolaou (Citologia oncótica) visa identificar lesões precursoras causadas primariamente pela infecção do HPV oncogênico (principalmente 16 e 18). O sistema terminológico de Bethesda norteia as ações na Atenção Primária. Pacientes com laudo histopatológico indicando Lesões Intraepiteliais de Alto Grau (HSIL) já apresentam evidência grave de risco que precede imediatamente o câncer invasor. Por isso, a diretriz do INCA exige colposcopia imediata, seguida de biópsia da área de maior suspeição (teste de ácido acético/teste de Schiller).",
-        justificationDistractors: "(A) Incorreta. A repetição postergada em 6 meses (ou 12 meses) é a conduta para lesões leves e atipias suspeitas em pacientes específicas, como ASC-US ou LSIL, apostando-se na eliminação imunológica do vírus. Uma biópsia não deve ser atrasada em pacientes com HSIL pela gravidade subjacente.\n(B) Incorreta. A cauterização direta às cegas de colo uterino como tratamento empírico não é padrão. Ademais, o procedimento trata condilomas acuminados benignos de vulva e exocérvice, não uma lesão precursora de alto grau (que pode carecer de cirurgia de alta frequência - CAF/Conização).\n(D) Incorreta. A biologia molecular (genotipagem HPV) é um adjuvante laboratorial moderno que complementa o rastreio e triagem em países ricos para casos de ASC-US ou de rastreamento primário em idades adultas, mas a presença declarada de célula HSIL anula a conduta expectante, tornando a visão macroscópica pélvica da colposcopia prioridade cirúrgica absoluta."
-      }
-    ]
-  },
-  {
-    theme: "TEMA 5: VIOLÊNCIA DOMÉSTICA/SEXUAL, BIOÉTICA E SIGILO",
-    questions: [
-      {
-        id: 21,
-        text: "Menina de 15 anos, estudante, procura a Unidade Básica de Saúde desacompanhada. Em consulta reservada com a médica de família e comunidade, relata ter iniciado a vida sexual com o namorado no mês passado. Mostra-se orientada, entende plenamente as consequências de seus atos e solicita a prescrição de pílulas anticoncepcionais, exigindo segredo absoluto, \"pois se minha mãe souber, ela me expulsa de casa\".\n\nExame físico: sem alterações, desenvolvimento puberal Tanner M5 e P5.",
-        pivot: "Sob o ponto de vista da bioética pautada no Código de Ética Médica e no Estatuto da Criança e do Adolescente, a conduta adequada é",
-        options: {
-          A: "prescrever o contraceptivo em sigilo absoluto, visto que a adolescente apresenta discernimento e compreensão das informações, não havendo risco de morte envolvido que force quebra de sigilo.",
-          B: "recusar o atendimento médico presencial não acompanhado e só retomar a abordagem de controle gestacional perante a mãe, mantendo o poder familiar instituído.",
-          C: "contatar o conselho tutelar para averiguação, devido à provável denúncia oculta de violência intrafamiliar, postergando o anticoncepcional.",
-          D: "prescrever o método, desde que se registre em prontuário a notificação compulsória para o Ministério Público alertando início precoce de intercurso."
-        },
-        answer: "A",
-        justificationCorrect: "As regulamentações bioéticas, em conjunto com o Código de Ética Médica brasileiro e o Ministério da Saúde sobre a saúde do adolescente, preveem que a capacidade para tomar decisões autônomas na saúde baseia-se no discernimento da pessoa. Adolescentes (menores de 18 anos) que têm compreensão do ato de saúde e não enfrentam situação de risco vital ou dano flagrante ao próximo ou a si mesmos, têm o direito ao atendimento médico com garantia de sigilo em relação aos pais. O profissional deve sempre tentar estimular um bom diálogo intrafamiliar, mas não deve quebrar o sigilo se ela recusar e houver autonomia clara que demonstre segurança, especialmente para métodos contraceptivos e prevenção.",
-        justificationDistractors: "(B) Incorreta. Impedir o atendimento médico restringe severamente o direito fundamental do adolescente à prevenção secundária de saúde. A quebra arbitrária de sigilo causaria fuga dos adolescentes das unidades de saúde.\n(C) Incorreta. O medo materno expresso é natural do desenvolvimento repressivo sobre sexualidade de certas famílias, não configurando automaticamente indício de crime ou abuso.\n(D) Incorreta. A sexarca ocorrida de forma consensual num jovem de 15 anos (acima da idade de vulnerabilidade legal para estupro no Brasil, que é inferior a 14 anos) não configura violência a ser notificada criminalmente ou obrigatoriamente, mas demanda proteção preventiva."
-      },
-      {
-        id: 22,
-        text: "Mulher de 31 anos é levada ao setor de emergência do hospital terciário trazida pelo SAMU. Houve perfuração abdominal acidental em ambiente doméstico gerando choque hemorrágico gravíssimo. A paciente dá entrada letárgica e inconsciente, sem responder a estímulos. Seu prontuário prévio indica que é fiel de uma religião (Testemunha de Jeová) que recusa historicamente transfusão de sangue e hemoderivados. Não há nenhum termo formal datado assinado por ela junto à equipe ou familiar presente no hospital. A hemoglobina na entrada marcava 4,0 g/dL e os cirurgiões preparam-se para intervenção e infusão volumétrica, inclusive hemácias.",
-        pivot: "É correto afirmar, em relação à interface entre a autonomia clínica da paciente e as decisões bioéticas de emergência tomadas pela equipe, que",
-        options: {
-          A: "o dever de respeitar as convicções religiosas expressas em seu histórico ambulatorial preterido prevalece mesmo na ausência de representante que referende a vontade contemporânea de morrer.",
-          B: "a transfusão sanguínea em quadros eletivos prevalece se o profissional objetar a religião, devendo atestar em cartório.",
-          C: "a equipe médica está autorizada e deve intervir para estancar o sangramento e realizar a transfusão, pois perante a iminência de morte, a inconsciência anula a autonomia prévia em favor da Beneficência (preservação da vida vital).",
-          D: "os médicos devem acionar imediatamente o plantão do Ministério Público local para que o juiz de plantão determine se a intervenção transfusional quebra preceitos fundamentais previstos na lei atual."
-        },
-        answer: "C",
-        justificationCorrect: "O cenário ético de recusa de tratamento por base religiosa (ex: restrições transfusão de sangue e hemocomponentes nas Testemunhas de Jeová) traz à tona um dilema entre os princípios da Autonomia e da Beneficência. Em procedimentos médicos eletivos de pacientes adultos, mentalmente capazes, que manifestam sua oposição e recusam alternativas, a autonomia do sujeito é soberana. Contudo, em situações de Emergência Crítica na qual há \"Risco Iminente de Morte\" em que o paciente está inconsciente sem capacidade atual de consentir as consequências (e sem diretivas seguras validadas e indiscutíveis formalmente na posse dos médicos do instante vital), o Conselho Federal de Medicina defende a aplicação impositiva do princípio da Beneficência, devendo o médico focar na Preservação da Vida vital a despeito de prontuário especulativo, salvando a mulher.",
-        justificationDistractors: "(A) Incorreta. Perante emergências com perda da consciência temporal iminentes de morte, as decisões assumem o dever de preservação, não valendo deduções de prontuário ambulatorial sem defesa judicial pregressa impetrada ou representante com documentação legal taxativa e atual contra transfusão emergencial.\n(B) Incorreta. Em quadros eletivos é a autonomia do paciente que é intocável e soberana, devendo o profissional aceitar (e até declinar do caso por escusa de consciência encaminhando a outro), mas nunca transfundir forçadamente em cirurgia marcada.\n(D) Incorreta. O socorro é uma urgência vital, ocorrendo em questão de instantes. Atrasar manobras e infusões ativas sob argumentação de espera jurídica configuraria omissão de socorro irrecuperável."
-      },
-      {
-        id: 23,
-        text: "Mulher de 35 anos chega à UBS com escoriações no rosto, equimoses circulares nos braços e sangramento gengival ativo. O médico que a atende pergunta com cautela sobre a agressão. Ela confessa que foi seu companheiro durante a madrugada em fúria. A médica informa que irá preencher a ficha do Ministério da Saúde. A paciente, nervosa e aos prantos, implora para que o médico \"rasgue o documento\", pois não quer denunciá-lo à polícia sob receio do marido se vingar, apesar de admitir risco contínuo em sua convivência diária.\n\nExame físico: escoriações superficiais pálpebra esquerda e antebraços direito. Sinais vitais normais.",
-        pivot: "A conduta ética em saúde preconizada frente ao preenchimento da notificação compulsória para casos de violência contra a mulher e a denúncia policial correspondente é",
-        options: {
-          A: "não notificar o Ministério da Saúde sob hipótese alguma se a mulher se recusar, sob pena de infração do sigilo profissional, cancelando também qualquer boletim policial.",
-          B: "efetivar e assinar a notificação epidemiológica compulsória, pois a obrigação do dado para a saúde independe da queixa à autoridade policial, a qual demanda manifestação da paciente se capaz.",
-          C: "obrigar a paciente a chamar a viatura militar no consultório, pois crimes da lei Maria da Penha determinam que o médico aja como um substituto legal que deve indiciar o agressor sob detenção sem questionar a vítima.",
-          D: "preencher o registro prevaricando do seu encaminhamento vigilante, mas contatar oficiosamente um parente do agressor na tentativa de mediar uma resolução amigável intrafamiliar."
-        },
-        answer: "B",
-        justificationCorrect: "Casos suspeitos ou confirmados de violência sexual ou doméstica contra a mulher representam evento de Notificação Compulsória sob a lei brasileira (Lei 13.931/2019 e portarias do MS). Contudo, essa notificação remetida sigilosamente para vigilância em saúde não equivale a uma denúncia jurídica-penal de imediato na delegacia e é voltada aos fins estatísticos do SUS e planejamento de proteção de redes de atendimento psicológico. A notificação deve sempre ocorrer e, via de regra, o médico não pode obrigar a mulher à denúncia policial coercitiva, respeitando e aconselhando sobre a segurança em um momento de extremo pânico social e financeiro.",
-        justificationDistractors: "(A) Incorreta. A notificação pelo profissional de saúde em casos de violência contra a mulher não depende de permissão da paciente, pois ela tem caráter de acompanhamento compulsório de vigilância de agravo por lei estatal.\n(C) Incorreta. Os serviços de saúde não são entes policiais ou judiciais correcionais primários para forçar o comparecimento das autoridades sob quebra de confiança do sujeito atendido se a adulta civil clama pelo contrário e pede resguardo.\n(D) Incorreta. Prevaricar significa não cumprir um dever de ofício dolosamente. Além disso, a interferência desastrosa do médico tentando contatar o agressor causaria enorme risco de letalidade feminicida à mulher após sair do consultório."
-      },
-      {
-        id: 24,
-        text: "Mulher de 28 anos, atendida na UBS do seu bairro, refere episódios frequentes de violência doméstica há mais de três anos pelo parceiro. O médico de família e comunidade atesta o padrão do comportamento descrito do agressor: começa frequentemente com xingamentos e pequenos atritos; culmina invariavelmente em agressão física intensa nas sextas-feiras à noite; em seguida, ele implora seu perdão, promete repetidamente mudar e até traz presentes, instaurando alguns meses de harmonia no lar que logo se dissipam, num contínuo círculo vicioso que faz a vítima recuar na fuga.\n\nExame físico: sem lesões ativas hoje. Histórico de ansiedade severa.",
-        pivot: "Na abordagem multiprofissional da saúde da mulher em vulnerabilidade, a dinâmica do ciclo da violência de Walker descreve o momento de arrependimento paterno, falsas promessas de tratamento psicossocial e reatamento conjugal sob o nome clássico da fase de",
-        options: {
-          A: "lua de mel.",
-          B: "tensão ascendente compensatória.",
-          C: "catarse oblativa.",
-          D: "explosão do ato final."
-        },
-        answer: "A",
-        justificationCorrect: "O Ciclo da Violência descrito pela psicóloga Leonore Walker (frequentemente cobrado como fundamentação para o suporte de enfermagem e medicina em saúde de família) define-se em 3 fases essenciais e rotativas que ajudam o profissional a entender por que a mulher não rompe a barreira e se retrai de denúncias: A Fase 1 baseia-se na escalada de xingamentos e irritabilidade (Construção da Tensão); a Fase 2 concretiza-se no espancamento, ferimentos, estupros etc. (Explosão); e a Fase 3 é denominada popularmente e nas provas como período da \"Lua de Mel\" (Fase de Arrependimento ou Reconciliação), quando o violador busca ativamente resgatar o perdão com agrados ou manipulações de compaixão pela família, até que a Fase 1 reinicie todo o terror.",
-        justificationDistractors: "(B) Incorreta. O aumento de tensão não é caracterizado como alívio compensatório, mas sim a base de ebulição agressiva inicial.\n(C) Incorreta. Catarse oblitava é um conceito aleatório inventado na gramática de psicoterapeutas sistêmicos que não embasa o ciclo padronizado de Walker em questões de violência doméstica obstétrica.\n(D) Incorreta. O ato explosivo e violento da agressão ocorre tipicamente na fase antecedente chamada de Explosão da Tensão ou Incidente Agudo."
-      },
-      {
-        id: 25,
-        text: "Mulher de 21 anos, caixa de supermercado, é admitida no Pronto-Socorro após acionar o Serviço Móvel de Atendimento de Urgência (SAMU) e a Polícia Militar. A paciente informa ter sido estuprada há 6 horas em um terreno baldio a caminho de casa após o expediente laboral. Relata ter sido forçada ao ato, do qual ocorreram penetração vaginal profunda, ejaculado retido, hematomas musculares e lacerações por arranhadura nas costas.\n\nExame físico: lesões e hematomas condizentes, choque emocional prostrado. Coleta de vestígios genitais já acionada no IML local anexo. Sinais vitais sob PA 120 x 80 mmHg e taquicardia situacional.",
-        pivot: "Quais são os passos profiláticos recomendados na condução clínica de prevenção de Infecções Sexualmente Transmissíveis (IST) primárias não-virais que devem ser inseridas precocemente nesse momento na sala de acolhimento hospitalar?",
-        options: {
-          A: "Levofloxacino intramuscular, valaciclovir e injeção semestral intra-articular de tetraciclina.",
-          B: "Metronidazol em uso via gel vaginal por 30 dias contínuos após o trauma inflamatório.",
-          C: "Inibidores Seletivos de Recaptação Serotoninérgica até normalização da libido.",
-          D: "Penicilina benzatina intramuscular, azitromicina oral em dose única e ceftriaxona intramuscular."
-        },
-        answer: "D",
-        justificationCorrect: "Nos protocolos brasileiros padronizados pelo Ministério da Saúde após acidentes ocupacionais percutâneos ou de profilaxia por Violência Sexual consumada (estupro com ou sem ejaculação flagrante), o arsenal preventivo obrigatório engloba ISTs e vírus agudos. O tratamento profilático para ISTs não virais engloba o rastreio amplo de Chlamydia, Gonorreia, Sífilis e Tricomoníase precocemente. A tripla associação mais exigida em emergência constitui a administração de: Penicilina Benzatina (contra a profilaxia da sífilis ou tratamento curativo de sífilis incubada), Ceftriaxona IM (para a gonorreia) e Azitromicina VO em dose única (contra a clamídia e eventuais agentes menores). Ao lado destas, devem-se iniciar antirretrovirais (HIV por 28 dias), vacina contra Hepatite B (dependendo do grau imune pregresso) e contracepção de emergência oral para riscos reprodutivos.",
-        justificationDistractors: "(A) Incorreta. Nenhum protocolo nacional orienta profilaxia com quinolonas musculares, antivirais isolados não antirretrovirais e as injeções intra-articulares são procedimentos traumáticos injustificados para tecidos sistêmicos lesionados.\n(B) Incorreta. Prevenções não se fazem via vaginal isolada local de baixa ação sistêmica contra clamídia ou gonorreia oculta que rapidamente migram à cavidade intraperitoneal.\n(C) Incorreta. Os Inibidores da Recaptação de Serotonina são uma classe psiquiátrica prolongada usada em acompanhamento ambulatorial contra depressão decorrente da violência, que jamais impede profilaxias cruciais infectológicas nas primeiras 72h emergenciais de ouro em PS."
-      }
-    ]
-  }
-];
-
-// --- COMPONENTES DA APLICAÇÃO ---
-
-const TableViewer = ({ table }) => {
-  if (!table) return null;
-  return (
-    <div className="overflow-x-auto my-4 border border-slate-200 rounded-lg shadow-sm">
-      <table className="min-w-full divide-y divide-slate-200 text-sm">
-        <thead className="bg-slate-50">
-          <tr>
-            {table.headers.map((header, idx) => (
-              <th key={idx} className="px-4 py-3 text-left font-semibold text-slate-700">{header}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="bg-white divide-y divide-slate-200">
-          {table.rows.map((row, rowIdx) => (
-            <tr key={rowIdx}>
-              {row.map((cell, cellIdx) => (
-                <td key={cellIdx} className="px-4 py-3 text-slate-600">{cell}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+  <!-- Navbar Superior -->
+  <header class="bg-blue-900 text-white py-6 px-4 shadow-lg sticky top-0 z-10">
+    <div class="max-w-4xl mx-auto flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">ENAMED</h1>
+        <p class="text-blue-200 text-sm md:text-base font-medium mt-1">
+          Banco de Questões: Planejamento Familiar e Saúde da Mulher
+        </p>
+      </div>
+      <!-- SVG Award -->
+      <svg class="w-10 h-10 text-blue-300 opacity-80 hidden sm:block" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="7"></circle>
+        <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+      </svg>
     </div>
-  );
-};
+  </header>
 
-const QuestionCard = ({ question }) => {
-  const [selectedOpt, setSelectedOpt] = useState(null);
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  <!-- Conteúdo Principal -->
+  <main class="max-w-4xl mx-auto px-4 py-8">
+    <div class="bg-white rounded-lg shadow p-6 mb-10 border-l-4 border-blue-500">
+      <h2 class="text-xl font-bold mb-2">Instruções</h2>
+      <p class="text-slate-600">
+        Este aplicativo contém 25 questões no formato oficial do Exame Nacional de Avaliação da Formação Médica (ENAMED), divididas por áreas temáticas. Leia atentamente a vinheta clínica, escolha a conduta mais adequada e clique em "Confirmar Resposta" para aceder às justificativas detalhadas.
+      </p>
+    </div>
 
-  const handleSelect = (key) => {
-    if (!isSubmitted) setSelectedOpt(key);
-  };
+    <div id="app-container">
+      <!-- O conteúdo será injetado dinamicamente via JavaScript -->
+    </div>
 
-  const handleSubmit = () => {
-    if (selectedOpt) setIsSubmitted(true);
-  };
+    <!-- Rodapé -->
+    <footer class="text-center py-10 text-slate-500 text-sm border-t border-slate-300 mt-12">
+      <p>Preparatório ENAMED • Desenvolvido com base no material de estudos providenciado.</p>
+    </footer>
+  </main>
 
-  return (
-    <div className="bg-white rounded-xl shadow-md border border-slate-200 p-6 mb-8 transition-all">
-      {/* Cabeçalho da Questão */}
-      <div className="flex items-center gap-3 mb-4">
-        <div className="bg-blue-600 text-white font-bold px-3 py-1 rounded-md text-sm">
-          QUESTÃO {question.id}
-        </div>
-      </div>
-
-      {/* Enunciado e Contexto */}
-      <div className="text-slate-800 text-base leading-relaxed mb-4 whitespace-pre-wrap">
-        {question.text}
-      </div>
-
-      {/* Renderização condicional da Tabela de Exames se existir */}
-      <TableViewer table={question.table} />
-
-      {/* Pergunta Pivot */}
-      <div className="font-bold text-slate-900 mb-6 text-lg">
-        {question.pivot}
-      </div>
-
-      {/* Alternativas */}
-      <div className="space-y-3 mb-6">
-        {Object.entries(question.options).map(([key, text]) => {
-          const isSelected = selectedOpt === key;
-          const isCorrectAnswer = question.answer === key;
-          
-          let stateStyles = "border-slate-200 hover:border-blue-400 hover:bg-blue-50";
-          if (isSelected && !isSubmitted) {
-            stateStyles = "border-blue-600 bg-blue-50 ring-1 ring-blue-600";
-          } else if (isSubmitted) {
-            if (isCorrectAnswer) {
-              stateStyles = "border-emerald-500 bg-emerald-50";
-            } else if (isSelected && !isCorrectAnswer) {
-              stateStyles = "border-rose-500 bg-rose-50 opacity-70";
-            } else {
-              stateStyles = "border-slate-200 opacity-50";
-            }
+  <script>
+    // --- DADOS DAS QUESTÕES ---
+    const quizData = [
+      {
+        theme: "TEMA 1: FISIOLOGIA, TIPOS E INTERAÇÕES DOS MÉTODOS HORMONAIS",
+        questions: [
+          {
+            id: 1,
+            text: "Mulher de 36 anos, empresária, é atendida em consulta na Unidade Básica de Saúde (UBS) com desejo de iniciar planejamento familiar. Informa que não deseja engravidar nos próximos 5 anos. Como antecedentes pessoais, relata obesidade grau I e diagnóstico recente de diabetes mellitus tipo 2, em acompanhamento regular. Faz uso contínuo de tirzepatida subcutânea há 3 meses, com boa perda ponderal, além de metformina 850 mg/dia. Nega tabagismo, enxaqueca ou histórico de eventos tromboembólicos.\n\nExame físico: bom estado geral, corada, eupneica. Sinais vitais: PA 118 x 76 mmHg, FC 78 bpm, FR 16 irpm, Tax 36,6 °C, SpO2 98%, em ar ambiente. Índice de massa corporal de 32 kg/m². Exames ginecológico e das mamas sem alterações.",
+            pivot: "O método contraceptivo mais adequado e seguro a ser prescrito, considerando a recomendação da FEBRASGO para esse caso, é",
+            options: {
+              A: "o contraceptivo oral combinado de ultrabaixa dose, com monitoramento da glicemia.",
+              B: "o implante subdérmico de etonogestrel ou dispositivo intrauterino (LARC).",
+              C: "a pílula de progestagênio isolado (minipílula) com desogestrel diário.",
+              D: "o adesivo transdérmico semanal com etinilestradiol e norelgestromina."
+            },
+            answer: "B",
+            justificationCorrect: "O uso de análogos do GLP-1/GIP (como tirzepatida e semaglutida) retarda o esvaziamento gástrico, o que pode impactar a absorção de medicamentos orais, reduzindo a eficácia de pílulas anticoncepcionais e aumentando o risco de falha (gravidez indesejada). Ademais, a tirzepatida demonstrou reduzir os níveis hormonais no início do uso ou ajuste de dose. Por isso, a FEBRASGO recomenda os métodos de longa duração (LARCs), como DIUs e implante subdérmico, como primeira escolha para essas usuárias, pois não dependem da absorção gastrointestinal.",
+            justificationDistractors: "(A) Incorreta. Os métodos orais (combinados ou isolados) podem ter sua absorção prejudicada pelo efeito de retardo do esvaziamento gástrico causado pela tirzepatida.\n(C) Incorreta. Embora a via de administração progestagênica seja segura no perfil metabólico, a apresentação oral sofre do mesmo risco de má absorção gástrica induzida pela medicação para o diabetes.\n(D) Incorreta. Embora a via transdérmica desvie do trato gastrointestinal, métodos combinados contendo estrogênio apresentam maior risco cardiovascular e metabólico para pacientes com obesidade e diabetes em relação aos LARCs, além de a recomendação explícita da FEBRASGO focar nos métodos de longa duração (DIUs e implante)."
+          },
+          {
+            id: 2,
+            text: "Mulher de 22 anos, estudante universitária, comparece ao ambulatório de atenção secundária em ginecologia encaminhada para investigação de irregularidade menstrual. Relata ciclos longos (a cada 45-60 dias), aumento de pelos em face e abdome, além de acne refratária a tratamentos tópicos. Nega comorbidades ou uso de medicações contínuas.\n\nExame físico: bom estado geral, índice de massa corporal de 28 kg/m². Sinais vitais: PA 110 x 70 mmHg, FC 82 bpm, FR 14 irpm, Tax 36,4 °C. Pele com acne pápulo-pustulosa em face (grau II) e hirsutismo (índice de Ferriman-Gallwey = 10). Exame ginecológico normal. A ultrassonografia pélvica revelou ovários com aspecto micropolicístico bilateralmente. Foi estabelecido o diagnóstico de síndrome dos ovários policísticos (SOP) e optou-se pelo início de contracepção hormonal combinada.",
+            pivot: "O fármaco introduzido no tratamento que apresenta o perfil mais adequado para a queixa principal da paciente é a associação de etinilestradiol com",
+            options: {
+              A: "levonorgestrel.",
+              B: "gestodeno.",
+              C: "drospirenona.",
+              D: "medroxiprogesterona."
+            },
+            answer: "C",
+            justificationCorrect: "Para pacientes com hiperandrogenismo clínico (acne, hirsutismo) associado à Síndrome dos Ovários Policísticos (SOP), o tratamento de escolha baseia-se em contraceptivos hormonais combinados que contenham um progestagênio com perfil antiandrogênico. A drospirenona (derivada da espironolactona) bloqueia os efeitos dos andrógenos nos receptores periféricos, reduzindo a oleosidade e a acne, sendo a escolha ideal entre as apresentadas. A ciproterona também seria uma excelente opção.",
+            justificationDistractors: "(A) Incorreta. O levonorgestrel é um progestagênio de 2ª geração com alta atividade androgênica. Seu uso pode agravar queixas dermatológicas como acne e oleosidade.\n(B) Incorreta. O gestodeno é um progestagênio de 3ª geração com perfil androgênico neutro. Embora não piore a acne como o levonorgestrel, não possui o benefício terapêutico ativo contra o hiperandrogenismo que a drospirenona possui.\n(D) Incorreta. A medroxiprogesterona é frequentemente usada em métodos injetáveis trimestrais e possui efeitos colaterais relacionados a ganho de peso e alteração do perfil lipídico, não possuindo ação antiandrogênica significativa para tratar a SOP da paciente."
+          },
+          {
+            id: 3,
+            text: "Mulher de 35 anos, professora, procura a Unidade Básica de Saúde para orientação reprodutiva. Relata histórico de obesidade mórbida no passado, tratada com cirurgia bariátrica (derivação gástrica em Y de Roux / bypass gástrico) há 3 anos, com estabilização do peso. Atualmente em relacionamento estável, sem desejo reprodutivo. Nega outras doenças sistêmicas.\n\nExame físico: paciente eutrófica, abdome flácido com cicatrizes cirúrgicas prévias bem consolidadas. Sinais vitais: PA 120 x 80 mmHg, FC 74 bpm, FR 16 irpm, Tax 36,5 °C.",
+            pivot: "Quais são, respectivamente, o método contraindicado por perda de eficácia e a conduta mais adequada?",
+            options: {
+              A: "Pílula combinada oral; inserção de implante subdérmico de etonogestrel.",
+              B: "Dispositivo intrauterino de cobre; uso de anel vaginal contraceptivo.",
+              C: "Adesivo transdérmico; administração de acetato de medroxiprogesterona de depósito.",
+              D: "Implante subdérmico de etonogestrel; inserção de sistema intrauterino liberador de levonorgestrel."
+            },
+            answer: "A",
+            justificationCorrect: "O bypass gástrico em Y de Roux é uma cirurgia bariátrica mista, com componente malabsortivo severo. Mulheres submetidas a esse procedimento apresentam má absorção gastrointestinal que reduz significativamente a biodisponibilidade e a eficácia das pílulas anticoncepcionais orais, tornando o método não confiável. O ideal para essas pacientes é utilizar métodos não orais e de alta eficácia (LARCs), como o implante subdérmico de etonogestrel, o DIU de cobre ou o DIU hormonal (Mirena/Kyleena).",
+            justificationDistractors: "(B) Incorreta. O DIU de cobre atua primariamente por inflamação estéril local e não possui absorção gastrointestinal, sendo um método altamente recomendado (e não contraindicado) para pacientes pós-bariátrica.\n(C) Incorreta. O adesivo transdérmico não sofre interferência da má absorção intestinal, pois o hormônio é absorvido diretamente pela pele. Portanto, sua eficácia não é perdida após a cirurgia de bypass gástrico.\n(D) Incorreta. O implante subdérmico é altamente recomendado (e não contraindicado) por evitar o trânsito intestinal."
+          },
+          {
+            id: 4,
+            text: "Mulher de 25 anos, atendida no ambulatório de atenção secundária, deseja saber como a pílula que lhe foi prescrita previne a gravidez. Ela iniciou uso de contraceptivo oral combinado (etinilestradiol + desogestrel) na dose de 30 mcg. Questiona o médico sobre como a medicação age em seu corpo para impedir que ela menstrue de forma natural e não ovule.\n\nExame físico: sem alterações clínicas relevantes. Sinais vitais normais.",
+            pivot: "O distúrbio endócrino induzido pelo tratamento que estabelece o principal mecanismo anovulatório desse método é a",
+            options: {
+              A: "supressão contínua da secreção pulsátil do GnRH hipotalâmico, com consequente inibição do pico pré-ovulatório do hormônio luteinizante (LH) mediada pelo progestagênio.",
+              B: "atrofia endometrial crônica e espessamento do muco cervical, mediados primariamente pelo etinilestradiol, o que impede a implantação do blastocisto.",
+              C: "inibição do crescimento do folículo dominante ovariano mediada pelo efeito androgênico do desogestrel circulante.",
+              D: "inibição do pico ovulatório do hormônio folículo-estimulante (FSH) através do feedback positivo exercido pelo etinilestradiol sobre a hipófise anterior."
+            },
+            answer: "A",
+            justificationCorrect: "Nos contraceptivos hormonais combinados, o progestagênio é o principal responsável pela inibição da ovulação. Ele atua diretamente no eixo hipotálamo-hipófise via feedback negativo, inibindo a secreção pulsátil de GnRH e bloqueando o pico de LH, que é essencial para o desencadeamento da ruptura folicular (ovulação). O estrogênio entra como sinérgico inibindo o FSH e melhorando o padrão de sangramento.",
+            justificationDistractors: "(B) Incorreta. A atrofia endometrial e o espessamento do muco cervical são efeitos periféricos adicionais, não o mecanismo anovulatório central. Além disso, esses efeitos são mediados pelo progestagênio, não pelo estrogênio (cuja função principal é estabilizar o endométrio e suprimir o FSH).\n(C) Incorreta. O desogestrel é um progestagênio de 3ª geração com perfil neutro (baixa atividade androgênica), e a anovulação não decorre de efeito androgênico local no ovário, mas do bloqueio central do eixo hipotalâmico-hipofisário.\n(D) Incorreta. O estrogênio exerce feedback negativo (e não positivo) sobre a hipófise para inibir o FSH, impedindo o recrutamento e seleção folicular. O pico que desencadeia a ovulação é o do LH, inibido pelo progestagênio."
+          },
+          {
+            id: 5,
+            text: "Mulher de 19 anos, comparece à Unidade Básica de Saúde manifestando desejo de iniciar o uso de contraceptivo oral combinado (COC). Refere ciclos menstruais regulares de 28 dias. Hoje é o seu 12º dia do ciclo (sendo o dia 1 o primeiro dia de sangramento menstrual). Relata que teve relação sexual com uso de preservativo sem intercorrências nos últimos dias e deseja iniciar a pílula hoje (estratégia de quick start).\n\nExame físico: normocorada, anictérica, acianótica. Sinais vitais: PA 110 x 70 mmHg, FC 70 bpm, FR 16 irpm, Tax 36,5 °C. Teste rápido de gravidez na unidade (urina) com resultado negativo.",
+            pivot: "A conduta adequada a ser adotada na assistência, além da prescrição da pílula, é",
+            options: {
+              A: "iniciar a cartela no primeiro dia da próxima menstruação, pois a medicação não deve ser iniciada no meio do ciclo devido ao risco hemorrágico.",
+              B: "iniciar o uso do COC hoje e garantir que o método de barreira (preservativo) seja utilizado por 2 dias para atingir a eficácia ovulatória.",
+              C: "iniciar o uso do COC hoje e orientar abstinência sexual ou uso de método de barreira por 7 dias, até que a supressão do eixo esteja garantida.",
+              D: "administrar contracepção de emergência profilaticamente hoje, seguido do início da pílula após o sangramento de privação no final do mês."
+            },
+            answer: "C",
+            justificationCorrect: "O início rápido (quick start) permite que a pílula seja iniciada em qualquer dia do ciclo, desde que razoavelmente afastada a possibilidade de gravidez. No entanto, se o início do COC não ocorrer dentro dos primeiros 5 dias do ciclo menstrual (fase em que a proteção é imediata), é imperativo que a paciente utilize um método de barreira adicional (como preservativo) ou se abstenha de relações sexuais por 7 dias contínuos. Esse é o tempo necessário para o progestagênio garantir a inibição adequada do pico de LH e o espessamento do muco cervical.",
+            justificationDistractors: "(A) Incorreta. A abordagem moderna preconiza o quick start (início imediato) para melhorar a adesão, não havendo contraindicação fisiológica ou risco hemorrágico que obrigue a paciente a aguardar a próxima menstruação, desde que a gravidez seja excluída.\n(B) Incorreta. A recomendação de 2 dias de uso de preservativo de apoio aplica-se apenas para pílulas de progestagênio isolado tradicionais (como norestisterona e minipílula de levonorgestrel), cuja principal barreira é o espessamento mucoso. Para o COC, a supressão do eixo exige 7 dias.\n(D) Incorreta. Não há indicação para uso de contracepção de emergência profilática em uma paciente que relata uso correto de preservativo prévio sem falhas documentadas, o que configura medicação e efeitos colaterais desnecessários."
           }
+        ]
+      },
+      {
+        theme: "TEMA 2: LARCs, MÉTODOS DE BARREIRA E DEFINITIVOS",
+        questions: [
+          {
+            id: 6,
+            text: "Mulher de 32 anos, nulípara, busca a Unidade Básica de Saúde para troca de método contraceptivo. Relata uso prévio de pílula combinada, mas deseja um método de longo prazo que não dependa da sua memória diária. Como história mórbida, relata dismenorreia severa secundária a foco de endometriose pélvica profunda e fluxo menstrual intensamente volumoso. Nega enxaqueca ou outras comorbidades.\n\nExame físico: estado geral preservado, mucosas normocoradas (++/4+). Sinais vitais: PA 110 x 70 mmHg, FC 80 bpm. Exame pélvico: útero em anteversoflexão, dor leve à mobilização do colo uterino.",
+            pivot: "Quais são, respectivamente, o método de longa duração (LARC) contraindicado e a melhor opção terapêutica e contraceptiva para o quadro?",
+            options: {
+              A: "Sistema intrauterino liberador de levonorgestrel (SIU); implante subdérmico de etonogestrel.",
+              B: "Implante subdérmico de etonogestrel; acetato de medroxiprogesterona de depósito trimestral.",
+              C: "Dispositivo intrauterino de cobre; sistema intrauterino liberador de levonorgestrel de 52 mg.",
+              D: "Dispositivo intrauterino de prata; dispositivo intrauterino de cobre."
+            },
+            answer: "C",
+            justificationCorrect: "O dispositivo intrauterino (DIU) de cobre está contraindicado em pacientes com dismenorreia severa e fluxo menstrual aumentado (ou doenças que causem isso, como a endometriose e adenomiose), pois seu mecanismo de inflamação estéril local tende a exacerbar cólicas e aumentar o volume menstrual. Por outro lado, o sistema intrauterino liberador de levonorgestrel (Mirena - 52mg) promove intensa atrofia endometrial, reduzindo o fluxo menstrual (levando à amenorreia em muitos casos) e atuando no tratamento clínico da dismenorreia e focos de endometriose, sendo a melhor indicação LARC para o caso.",
+            justificationDistractors: "(A) Incorreta. O SIU de levonorgestrel é, na verdade, a principal indicação terapêutica para essa paciente, não o método contraindicado.\n(B) Incorreta. O implante não tem contraindicação formal, embora o injetável trimestral (que não é um LARC) trate a endometriose, a questão pede o LARC contraindicado no primeiro termo, que é o DIU de cobre.\n(D) Incorreta. Ambos (DIU de prata e DIU de cobre) têm mecanismos essencialmente idênticos (inflamação endometrial por metais pesados não hormonais), piorando fluxo e cólica, não sendo, portanto, a terapia para o quadro de endometriose e menorragia da paciente."
+          },
+          {
+            id: 7,
+            text: "Mulher de 21 anos, atendida na Unidade Básica de Saúde após 3 meses da inserção de um implante subdérmico de etonogestrel. Apresenta-se ansiosa, com queixa de sangramento vaginal em pequena quantidade, do tipo \"borra de café\" (spotting), que ocorre quase todos os dias ao longo do último mês. Nega dor pélvica, disúria ou febre. Nega uso de outras medicações.\n\nExame físico: bom estado geral. Sinais vitais dentro da normalidade. Implante palpável na face interna do braço não dominante, sem sinais flogísticos no local de inserção. Especular: sangramento discreto fluindo pelo orifício externo do colo, sem lesões aparentes.",
+            pivot: "A conduta adequada frente à queixa principal da paciente é",
+            options: {
+              A: "retirar o implante imediatamente, pois o sintoma indica rejeição corporal ao dispositivo e risco aumentado de doença inflamatória pélvica.",
+              B: "tranquilizar a paciente e orientar que o sangramento irregular é o efeito adverso mais comum e esperado do método, oferecendo manejo clínico sintomático se desejado.",
+              C: "associar o uso de contraceptivo oral combinado permanentemente para estabilizar o endométrio, mantendo a eficácia do implante inalterada.",
+              D: "investigar perfuração uterina ou deslocamento do implante através de ultrassonografia com Doppler colorido do braço e da pelve."
+            },
+            answer: "B",
+            justificationCorrect: "O implante subdérmico de etonogestrel é o método contraceptivo mais eficaz do mercado (Índice de Pearl de 0,05). No entanto, o seu principal efeito colateral e a principal causa de descontinuação é a alteração do padrão de sangramento, variando de amenorreia a sangramentos irregulares prolongados (spotting), devido à atrofia endometrial induzida pelo uso isolado de progesterona contínua sem a estabilização estrogênica. A conduta inicial é sempre o aconselhamento (que deve ocorrer antes da inserção) e a tranquilização da paciente de que isso não representa risco à saúde.",
+            justificationDistractors: "(A) Incorreta. O sangramento não é sinal de rejeição sistêmica, infecção ou DIP. A retirada só deve ser feita se, após aconselhamento e manejo clínico (como AINEs ou curso curto de estrogênio se não houver contraindicação), a paciente achar o sangramento intolerável.\n(C) Incorreta. O uso de contraceptivo oral não deve ser associado permanentemente. Pode-se usar um curso curto (ciclo temporário) para controle de um sangramento prolongado muito incômodo, mas não de forma contínua por todo o tempo do implante (3 anos).\n(D) Incorreta. O implante é subdérmico no braço, impossibilitando qualquer risco de \"perfuração uterina\". O dispositivo foi palpado in loco, dispensando ultrassonografia de braço ou pelve para rastrear migrações fantasiosas."
+          },
+          {
+            id: 8,
+            text: "Mulher de 23 anos, G2P2A0, comparece à Unidade Básica de Saúde solicitando laqueadura tubária. Seu filho mais novo tem 2 anos e ela afirma convicção absoluta de não desejar mais filhos, mesmo após aconselhamento exaustivo sobre a irreversibilidade do procedimento e a eficácia superior dos LARCs. A paciente tem união estável e informa que seu companheiro é contrário à cirurgia, recusando-se a assinar qualquer documento de consentimento.\n\nExame físico: bom estado geral. Sinais vitais: PA 110 x 70 mmHg, FC 74 bpm, FR 18 irpm, Tax 36,6 °C. Capacidade civil plena preservada.",
+            pivot: "Com base na atual Lei do Planejamento Familiar brasileira, é correto afirmar que a paciente",
+            options: {
+              A: "não tem direito à esterilização cirúrgica, pois possui menos de 25 anos de idade.",
+              B: "tem direito ao procedimento desde que obtenha autorização judicial, para suprir a recusa de consentimento por parte de seu cônjuge.",
+              C: "tem direito à laqueadura, pois possui dois filhos vivos, não sendo exigido o consentimento do cônjuge, devendo aguardar um período mínimo de reflexão de 60 dias.",
+              D: "não tem direito ao procedimento, pois a lei atual exige que a capacidade reprodutiva do casal seja discutida em conjunto na atenção primária."
+            },
+            answer: "C",
+            justificationCorrect: "As recentes alterações na Lei do Planejamento Familiar no Brasil flexibilizaram e modernizaram as regras para a laqueadura e vasectomia. Atualmente, exige-se que a pessoa tenha capacidade civil plena e idade mínima de 21 anos (antes era 25) OU, no mínimo, dois filhos vivos (não precisando preencher os dois critérios simultaneamente). Além disso, foi retirada a exigência obrigatória da autorização (assinatura) do cônjuge. A única obrigatoriedade processual é o período de reflexão de 60 dias entre a manifestação de vontade e o ato cirúrgico, tempo este focado no aconselhamento sobre os LARCs. Como ela tem 2 filhos vivos (e 23 anos, o que já garante o primeiro critério), atende plenamente aos requisitos legais.",
+            justificationDistractors: "(A) Incorreta. A idade mínima atual pela lei é de 21 anos. Além disso, a paciente tem dois filhos vivos, o que a qualifica pelo critério de prole independentemente da idade.\n(B) Incorreta. A autorização do cônjuge ou parceiro foi revogada da lei, não sendo mais exigida para a esterilização de nenhum dos sexos. A decisão é focada exclusivamente na autonomia da paciente.\n(D) Incorreta. Embora o debate conjugal seja ideal do ponto de vista do aconselhamento em saúde da família, não é um impeditivo jurídico para a realização do procedimento na mulher autônoma e capaz."
+          },
+          {
+            id: 9,
+            text: "Homem de 34 anos, metalúrgico, retorna à Unidade Básica de Saúde 15 dias após ser submetido à vasectomia, procedimento cirúrgico transcorrido sem intercorrências no ambulatório municipal. O paciente está assintomático, sem dor ou hematoma escrotal, e questiona o médico de família se já pode abandonar o uso do preservativo nas relações com a esposa, que parou de tomar a pílula anticoncepcional na semana anterior.\n\nExame físico: bolsa escrotal indolor à palpação, ferida cirúrgica cicatrizada.",
+            pivot: "O próximo passo na condução desse caso é",
+            options: {
+              A: "liberar a relação sexual sem método contraceptivo adicional, uma vez que a secção bilateral dos ductos deferentes garante azoospermia imediata no leito distal.",
+              B: "orientar que o paciente deve continuar usando método de barreira até que realize um espermograma, pois pode haver espermatozoides viáveis nos ductos remanescentes por semanas.",
+              C: "encaminhar o paciente à urologia para avaliação da viabilidade da vasovasostomia, devido ao risco de arrependimento precoce associado à sua faixa etária.",
+              D: "solicitar exame de testosterona total e livre, a fim de garantir que não houve complicação testicular secundária com impacto hormonal."
+            },
+            answer: "B",
+            justificationCorrect: "A vasectomia envolve a secção dos ductos deferentes, mas os espermatozoides armazenados nas vesículas seminais e nos trajetos distais à ligadura ainda podem ser viáveis no ejaculado por várias semanas ou ejaculações (tipicamente de 20 a 30 ejaculações ou 3 meses após a cirurgia). Por essa razão, a eficácia definitiva do procedimento depende da comprovação da azoospermia (ausência de espermatozoides) por meio de um espermograma de controle. Até essa confirmação, um método contraceptivo de apoio é indispensável.",
+            justificationDistractors: "(A) Incorreta. Não ocorre azoospermia imediata. O risco de gravidez nas primeiras semanas pós-vasectomia sem proteção é substancial.\n(C) Incorreta. O paciente não manifestou arrependimento, apenas solicitou liberação para ter relações sem preservativo.\n(D) Incorreta. A cirurgia envolve os ductos deferentes, que são a via de excreção exócrina. A função endócrina (produção de testosterona) pelos testículos e a função erétil permanecem preservadas, sem indicação para dosagem laboratorial rotineira de andrógenos."
+          },
+          {
+            id: 10,
+            text: "Mulher de 26 anos, advogada, procura a Unidade de Pronto Atendimento (UPA) referindo ter sofrido o rompimento do preservativo durante relação sexual com parceiro casual há aproximadamente 96 horas (4 dias). A paciente está desesperada para evitar a gestação. Relata ciclos regulares. Como antecedentes, possui diagnóstico de tromboembolismo venoso (TVP) há 2 anos, ocorrido após imobilização ortopédica prolongada.\n\nExame físico: ansiosa, mas clinicamente estável. Sinais vitais: PA 118 x 78 mmHg, FC 88 bpm.",
+            pivot: "O diagnóstico preventivo prioritário e a conduta clínica mais adequada são, respectivamente, a necessidade de contracepção de emergência e",
+            options: {
+              A: "prescrição imediata da pílula combinada em esquema Yuzpe, independentemente da TVP prévia.",
+              B: "prescrição de levonorgestrel oral (1,5 mg em dose única), sendo o método mais eficaz existente na janela atual.",
+              C: "o encaminhamento para inserção de dispositivo intrauterino (DIU) de cobre em até 5 dias do coito.",
+              D: "o esclarecimento de que o tempo hábil para intervenção medicamentosa e dispositivo mecânico já se esgotou (limite de 72 horas)."
+            },
+            answer: "C",
+            justificationCorrect: "O dispositivo intrauterino (DIU) de cobre pode ser utilizado como o método de contracepção de emergência mais eficaz existente quando inserido até o 5º dia (120 horas) após a relação sexual desprotegida. Além de evitar a gestação daquele coito (promovendo forte alteração endometrial e citotoxicidade aos espermatozoides antes da implantação), ele servirá como método contínuo de altíssima eficácia a longo prazo. É ideal para esta paciente que já passou da fase de melhor eficácia das pílulas hormonais e possui histórico trombótico (TVP).",
+            justificationDistractors: "(A) Incorreta. O esquema Yuzpe (altas doses de estrogênio e progesterona em pílulas comuns) é o método hormonal de emergência com menor eficácia, com mais efeitos colaterais (náusea intensa) e, especialmente, seria contraindicado (Categoria 4) nesta paciente devido ao seu histórico pregresso de TVP documentado.\n(B) Incorreta. Embora o levonorgestrel possa ser usado fora da bula até o 5º dia, a sua eficácia cai drasticamente após 72h. O DIU de cobre é de longe o método mais eficaz (quase 100%) em qualquer dia até o limite de 5 dias (120h).\n(D) Incorreta. Os métodos de emergência podem ser prescritos após 72 horas, sendo a janela aceitável até 120 horas (5 dias)."
+          }
+        ]
+      },
+      {
+        theme: "TEMA 3: CRITÉRIOS DE ELEGIBILIDADE (OMS/CDC) E CASOS COMPLEXOS",
+        questions: [
+          {
+            id: 11,
+            text: "Mulher de 35 anos, arquiteta, procura a Unidade de Pronto Atendimento (UPA) com queixa de cefaleia hemicraniana pulsátil, fotofobia e escotomas cintilantes no campo visual iniciados 30 minutos antes da dor. Relata possuir esse padrão de crises dolorosas (com alterações visuais precedentes) desde a adolescência, ocorrendo cerca de duas vezes ao mês. Nos antecedentes farmacológicos, relata ter iniciado uso de um novo método contraceptivo prescrito por médico particular há 2 semanas.\n\nExame físico: estado geral preservado, fácies de dor. Sinais vitais: PA 140 x 90 mmHg, FC 86 bpm. Exame neurológico sem déficits focais além das queixas visuais momentâneas.",
+            pivot: "O fármaco introduzido no tratamento que representa erro de prescrição (contraindicação categoria 4 pela OMS) pelo histórico dessa paciente é",
+            options: {
+              A: "o implante subdérmico de etonogestrel.",
+              B: "o contraceptivo oral combinado de baixa dose (etinilestradiol).",
+              C: "a pílula de progestagênio isolado (desogestrel).",
+              D: "o sistema intrauterino liberador de levonorgestrel."
+            },
+            answer: "B",
+            justificationCorrect: "O caso descreve uma paciente clássica portadora de enxaqueca com aura (escotomas cintilantes que precedem a dor). Os Critérios de Elegibilidade Médica (OMS/CDC) classificam a enxaqueca com aura como Categoria 4 (risco inaceitável à saúde, contraindicação absoluta) para todos os contraceptivos hormonais combinados que contenham estrogênio sintético (como o etinilestradiol). O uso de estrogênio por essas pacientes multiplica dramaticamente o risco de Acidente Vascular Cerebral Isquêmico (AVCi).",
+            justificationDistractors: "(A), (C) e (D) Incorretas. O implante, a pílula de progestagênio isolado e o DIU hormonal (Mirena) são métodos compostos unicamente por progestina, sem adição de estrogênio. Dessa forma, não afetam de forma significativa o risco de AVC em usuárias com enxaqueca, sendo frequentemente classificados como Categoria 1 ou 2 pela OMS, o que os torna métodos ideais de substituição."
+          },
+          {
+            id: 12,
+            text: "Mulher de 42 anos, operadora de telemarketing, é atendida pelo médico de família e comunidade para renovação da receita de sua pílula anticoncepcional, que usa desde os 25 anos sem pausa (etinilestradiol 30 mcg + levonorgestrel). Durante a anamnese, informa fumar um maço de cigarros (20 unidades) por dia. Queixa-se de cansaço eventual, mas nega dor torácica.\n\nExame físico: paciente eutrófica. Sinais vitais: PA 130 x 85 mmHg, FC 82 bpm, FR 18 irpm, Tax 36,4 °C, SpO2 96% em ar ambiente. Exame respiratório com leve murmúrio vesicular diminuído em bases bilatarais, sem ruídos adventícios. Ritmo cardíaco regular em 2 tempos.",
+            pivot: "A conduta adequada a ser adotada na assistência, considerando os critérios do CDC (2024)/OMS, é",
+            options: {
+              A: "manter a prescrição atual, pois a idade da paciente isolada do tabagismo não atinge os critérios de risco absoluto para infarto do miocárdio.",
+              B: "prescrever o adesivo transdérmico, visto que este evitará a passagem hepática de primeira passagem, contornando o risco vascular.",
+              C: "suspender imediatamente o contraceptivo hormonal combinado e indicar um dispositivo intrauterino de cobre ou método contendo apenas progestagênio.",
+              D: "orientar a redução do tabagismo para 10 cigarros diários e associar AAS infantil para proteger o endotélio, mantendo a pílula atual."
+            },
+            answer: "C",
+            justificationCorrect: "A associação de idade igual ou superior a 35 anos com o tabagismo intenso (15 ou mais cigarros por dia) constitui Categoria 4 (contraindicação absoluta) para os métodos combinados contendo estrogênio. Essa restrição rigorosa ocorre devido ao alto risco sinérgico de eventos tromboembólicos arteriais, notadamente Acidente Vascular Cerebral (AVC) e Infarto Agudo do Miocárdio (IAM). A conduta mandatória do médico é suspender o método e propor uma alternativa não estrogênica (progesterona isolada) ou não hormonal (DIU de cobre).",
+            justificationDistractors: "(A) Incorreta. Tabagismo e idade avançada somam riscos altíssimos. Mais de 35 anos + fumo (mesmo que leve, mas principalmente se intenso) bloqueia a prescrição de combinados (Cat 4).\n(B) Incorreta. O adesivo transdérmico possui etinilestradiol e progestina, gerando exposição sistêmica ao estrogênio. Pelo contrário, as evidências indicam que a biodisponibilidade e os picos de estrogênio no adesivo podem representar um risco vascular até maior que as pílulas orais.\n(D) Incorreta. Jamais se \"compensa\" uma contraindicação absoluta da categoria 4 com medicamentos profiláticos adicionais na Atenção Primária. A interrupção imediata da exposição ao risco primário (o estrogênio sintético) é o protocolo correto."
+          },
+          {
+            id: 13,
+            text: "Mulher de 28 anos, analista de sistemas, comparece a um ambulatório de ginecologia de um hospital terciário especializada em patologias de risco. Foi encaminhada pela reumatologia. É portadora de Lúpus Eritematoso Sistêmico (LES) grave com manifestação renal em remissão e histórico de eventos vasculares no passado. Traz exames laboratoriais recentes.\n\nExame físico: fácies com leve eritema malar. Sinais vitais: PA 145 x 90 mmHg, FC 78 bpm.",
+            table: {
+              headers: ["Exame", "Resultado", "Valor de referência"],
+              rows: [
+                ["Anticorpo anticardiolipina IgG", "92 GPL", "< 15 GPL"],
+                ["Anticoagulante lúpico", "Positivo", "Negativo"],
+                ["Beta-2 glicoproteína I", "Reagente", "Não reagente"]
+              ]
+            },
+            pivot: "A hipótese diagnóstica sistêmica da paciente e a primeira linha de tratamento para contracepção neste momento são, respectivamente,",
+            options: {
+              A: "nefropatia diabética; pílula de progestagênio isolado.",
+              B: "lúpus eritematoso sistêmico com anticorpos antifosfolipídeos positivos; dispositivo intrauterino de cobre.",
+              C: "síndrome dos ovários policísticos tardia; sistema intrauterino liberador de levonorgestrel.",
+              D: "trombofilia hereditária (Fator V de Leiden); acetato de medroxiprogesterona injetável."
+            },
+            answer: "B",
+            justificationCorrect: "A paciente possui LES associado a anticorpos marcadores da Síndrome do Anticorpo Antifosfolipídeo (SAF), uma potente trombofilia adquirida (anticardiolipina, anticoagulante lúpico e beta-2 glicoproteína positivos). De acordo com os critérios da OMS/CDC, o Lúpus com anticorpo antifosfolipídeo positivo ou desconhecido é Categoria 4 (proibido) para métodos combinados (estrogênio) E é também Categoria 3 ou 4 para métodos só de progestagênio, uma vez que qualquer hormônio gera risco inaceitável ou excessivo de piora trombótica arterial e venosa neste cenário particular. A única escolha clínica segura e de alta eficácia classificada como Categoria 1 é o DIU de Cobre.",
+            justificationDistractors: "(A) Incorreta. Os achados laboratoriais e clínicos são de LES e anticorpo antifosfolipídeo, não nefropatia diabética, e os hormônios (mesmo os apenas progestagênicos) não são de primeira linha na SAF.\n(C) Incorreta. O diagnóstico na base da doença não é SOP, e o Mirena contém progesterona, que deve ser evitada como primeira linha na usuária com anticorpos da SAF altamente positivos.\n(D) Incorreta. A SAF é uma trombofilia adquirida (ligada ao lúpus), não hereditária como o Fator V de Leiden. Além disso, o injetável trimestral (AMPA) é o progestagênio de pior perfil vascular, não indicado neste caso."
+          },
+          {
+            id: 14,
+            text: "Mulher de 39 anos, G0P0A0, comparece ao ambulatório para acompanhamento ginecológico. Recebeu diagnóstico de carcinoma ductal infiltrante de mama direita há dois meses. Atualmente, encontra-se em quimioterapia neoadjuvante, aguardando cirurgia e posterior radioterapia. Está com vida sexual ativa, usando coito interrompido, mas deseja um método mais eficaz por estar preocupada com os riscos teratogênicos do tratamento sistêmico atual.\n\nExame físico: alopecia secundária, mama direita com nódulo palpável indolor endurecido de 3 cm. Sinais vitais e demais aparelhos sem alterações.",
+            pivot: "O exame complementar para controle oncológico e a conduta contraceptiva recomendada pelo médico de família e comunidade devem ser, respectivamente,",
+            options: {
+              A: "ultrassonografia pélvica de rotina; início de contraceptivo oral de baixa dose hormonal (15 mcg de etinilestradiol).",
+              B: "mamografia e core biopsy prévias; inserção de dispositivo intrauterino (DIU) de cobre.",
+              C: "Papanicolaou semestral; administração de injeção trimestral de medroxiprogesterona.",
+              D: "pesquisa de mutações BRCA 1 e 2; aplicação de adesivo transdérmico para garantir eficácia sistêmica sem sobrecarga gástrica."
+            },
+            answer: "B",
+            justificationCorrect: "O câncer de mama atual é uma das mais importantes contraindicações formais para terapias hormonais da ginecologia. Sendo o câncer de mama sensível a esteróides reprodutivos, a OMS classifica o câncer de mama atual como CATEGORIA 4 para TODOS os métodos hormonais, quer combinados (com estrogênio), quer os contendo exclusivamente progestagênio (como minipílula, implante, DIU hormonal ou injetáveis). Portanto, a paciente necessita obrigatoriamente de um método não hormonal. O DIU de cobre é de altíssima eficácia, reversível (LARC), seguro e Categoria 1 (sem restrição). O seguimento mamário prévio no caso dela exigiu mamografia e biópsia (core biopsy), padrões de investigação.",
+            justificationDistractors: "(A), (C) e (D) Incorretas. O uso de pílulas combinadas (etinilestradiol), injeções de progestagênio (medroxiprogesterona) ou adesivos transdérmicos injetará na corrente sanguínea hormônios (estrogênio e/ou progesterona) que encontram contraindicação absoluta (Categoria 4) pela potencial exacerbação de replicação celular em tumores de mama hormônio-dependentes."
+          },
+          {
+            id: 15,
+            text: "Lactante de 25 anos, com bebê nascido de parto vaginal sem intercorrências há 20 dias (puerpério). A criança encontra-se em aleitamento materno exclusivo. A paciente procura a UBS preocupada em não engravidar novamente tão rápido. Refere que já voltou a manter relações sexuais com seu marido e pede para retomar sua pílula combinada que utilizava antes da gestação.\n\nExame físico: bom estado geral. Sinais vitais dentro dos limites normais. Mamas túrgidas, sem fissuras. Abdome flácido, sem dor palpável. Útero intrapélvico, loquiação serosa habitual.",
+            pivot: "O diagnóstico em planejamento familiar e a conduta adequada a ser adotada na assistência são",
+            options: {
+              A: "contraindicação ao estrogênio pelo risco trombótico pós-parto; prescrição de implante subdérmico ou pílula apenas de progestagênio.",
+              B: "segurança do uso de estrogênio após 15 dias do parto; retorno à pílula combinada com observação da livre demanda da lactação.",
+              C: "ineficácia dos métodos orais no puerpério; encaminhamento para laqueadura tubária de intervalo após reflexão.",
+              D: "proteção total do método da lactação e amenorreia isolado nos 6 primeiros meses; orientação e alta ambulatorial sem métodos mecânicos ou químicos."
+            },
+            answer: "A",
+            justificationCorrect: "O puerpério imediato e mediato até 21 dias compreende um estado hipercoagulável agudo severo para a mulher (risco fisiológico de trombose pós-parto). Quando associado à lactação nos primeiros 42 dias (6 semanas), o uso de estrogênio encontra contraindicação absoluta (Categoria 4) pelo efeito nefasto no volume/qualidade do leite e pelo alto risco de tromboembolismo venoso (TVP/TEP). Métodos que contêm exclusivamente progestagênio (minipílula, injetável trimestral ou implante) são altamente seguros (Categoria 1 ou 2) e não afetam o aleitamento materno, sendo a conduta correta.",
+            justificationDistractors: "(B) Incorreta. O estrogênio é Categoria 4 (proibido) em lactantes antes das primeiras 6 semanas pós-parto, segundo a OMS e CDC, por motivos pró-trombóticos e supressão da lactação mediada pela queda da prolactina induzida pelo estrogênio artificial.\n(C) Incorreta. Os métodos orais não são ineficazes no pós-parto, desde que se utilize a classe certa (apenas progestagênio). Além disso, a laqueadura requer um período longo de reflexão e não é o tratamento imediato a ser prescrito sem testar LARCs reversíveis em uma paciente de 25 anos recém-parida.\n(D) Incorreta. Embora o LAM (método da lactação e amenorreia) possua alta eficácia (98%) quando em aleitamento materno exclusivo e sob amenorreia, o seu índice de falha \"habitual/comum\" em populações não controladas salta para níveis inaceitáveis de segurança para um planejamento rigoroso. A paciente exigiu e merece um método altamente eficaz agregado (como LARC de progesterona ou DIU de cobre) caso ela deseje."
+          }
+        ]
+      },
+      {
+        theme: "TEMA 4: SAÚDE MENTAL PUERPERAL E RASTREAMENTO ONCOLÓGICO",
+        questions: [
+          {
+            id: 16,
+            text: "Mulher de 26 anos, primípara, traz seu recém-nascido (RN) de 6 dias de vida para a primeira consulta de puericultura na Unidade Básica de Saúde. O médico de família e comunidade observa que a mãe se encontra visivelmente emocionada, chorando algumas vezes durante a anamnese. Relata que se sente \"insegura\" sobre se tem capacidade de ser mãe, embora o RN esteja bem cuidado, limpo e mamando no peito vigorosamente. Ela informa estar dormindo mal, mas mantém bom vínculo com o bebê.\n\nExame físico (mãe): bom estado geral, lúcida, mamas túrgidas, loquiação fisiológica.",
+            pivot: "A principal hipótese diagnóstica psiquiátrica e o tratamento de escolha são",
+            options: {
+              A: "depressão pós-parto leve; início de fluoxetina e desmame.",
+              B: "disforia puerperal (Baby Blues); acolhimento empático e observação cuidadosa.",
+              C: "psicose puerperal incipiente; internação compulsória e haloperidol.",
+              D: "transtorno de estresse pós-traumático pós-parto; psicoterapia cognitivo-comportamental focada no trauma cirúrgico."
+            },
+            answer: "B",
+            justificationCorrect: "O quadro descreve a clássica Disforia Puerperal ou Baby Blues. Trata-se de um evento transitório, extremamente comum (afeta até 80% das mulheres) de choro fácil, labilidade emocional e ansiedade que ocorre na primeira semana pós-parto (tipicamente 3º ao 5º dia). A mãe sofre com os desafios hormonais, porém preserva completamente o autocuidado e o forte vínculo de responsabilidade amorosa com a criança. É uma condição benigna, autolimitada (dura semanas no máximo), e a conduta não requer farmacologia: foca no acolhimento familiar e profissional.",
+            justificationDistractors: "(A) Incorreta. Para configurar a Depressão Pós-Parto (DPP), os sintomas (que são mais graves, patológicos, com perda de interesse ou culpa profunda e impacto no cuidado do RN) precisam durar ou ser investigados por mais de 2 semanas após o parto, exigindo pontuação alta na escala de Edimburgo, o que difere dos meros 6 dias e da boa interação vistas neste caso.\n(C) Incorreta. A psicose puerperal é marcada por alucinações, delírios e grave perda do contato com a realidade, frequentemente com comportamento de desconfiança com a criança (risco de infanticídio), quadro em que a internação seria cogitada, diferente desse quadro brando.\n(D) Incorreta. Não houve relato de parto traumático (violência obstétrica, risco de morte na mesa) e os sintomas não remetem a revivescência de eventos traumáticos específicos ou esquiva do evento, fugindo do diagnóstico de TEPT."
+          },
+          {
+            id: 17,
+            text: "Mulher de 33 anos, com lactente de 2 meses nascido a termo, procura atendimento na Unidade Básica de Saúde. Relata tristeza profunda e falta de prazer em atividades que antes gostava desde o primeiro mês pós-parto. O marido afirma que a paciente quase não interage com o filho e relata choros constantes e culpa diária. A paciente atingiu pontuação 16 no rastreamento utilizando a Escala de Depressão Pós-Natal de Edimburgo (EPDS).\n\nExame físico: higiene pessoal preservada mas com fácies de angústia. Sem demais alterações.",
+            pivot: "A hipótese diagnóstica, a ferramenta utilizada e a primeira linha de tratamento medicamentoso compatível com amamentação são, respectivamente,",
+            options: {
+              A: "psicose puerperal; avaliação de Edinburgh; carbonato de lítio.",
+              B: "transtorno bipolar puerperal; rastreio de Edimburgo; ácido valproico.",
+              C: "disforia puerperal; questionário de Edimburgo; observação sem medicação.",
+              D: "depressão pós-parto; Escala de Edimburgo (EPDS); Inibidor Seletivo de Recaptação de Serotonina (ISRS)."
+            },
+            answer: "D",
+            justificationCorrect: "O quadro aponta para Depressão Pós-Parto (DPP), condição patológica marcada por desinteresse grave, isolamento e desconexão prolongada com o recém-nascido, ultrapassando os limites fisiológicos do baby blues e perdurando meses a fio. A Escala de Depressão Pós-Natal de Edimburgo (EPDS) é a ferramenta de ouro de rastreio (pontuações geralmente > 10 a 13 indicam suspeita/gravidade alta). O tratamento engloba suporte psicoterápico e a introdução segura na lactação de ISRS (Inibidores Seletivos de Recaptação de Serotonina, como a sertralina).",
+            justificationDistractors: "(A) Incorreta. Não existe relato de alucinações de comando ou estado confusional que determinem a psicose puerperal, cujo tratamento inclui antipsicóticos.\n(B) Incorreta. Transtorno bipolar demandaria episódios de mania (euforia extrema, grandiosidade, perda de sono compensada) que não estão presentes no relato, além de estabilizadores de humor que não são primeira linha para sintomas exclusivamente depressivos na DPP comum.\n(C) Incorreta. O quadro ultrapassou o período das primeiras semanas (baby blues é transitório nos primeiros dias) e apresenta intensidade morbosa com alta pontuação em escala (16), impedindo a observação isolada que configuraria negligência em saúde mental."
+          },
+          {
+            id: 18,
+            text: "Mulher de 53 anos, funcionária pública, assintomática, sem histórico pessoal ou familiar em parentes de primeiro grau de neoplasia de mama ou útero, chega à UBS para consulta de rotina clínica. Informa que nunca fez exame mamário em sua vida pois não sente dor ou nódulos. Traz um ultrassom pélvico de rotina pedido pelo médico do trabalho com laudo normal.\n\nExame físico: mamas flácidas, simétricas, sem abaulamentos ou retrações de pele, mamilos evertidos, sem secreção ou nódulos palpáveis em mamas e axilas.",
+            pivot: "O médico de família e comunidade deve, para garantir o correto rastreamento (prevenção secundária) do câncer de mama preconizado pelo Ministério da Saúde,",
+            options: {
+              A: "ensinar a paciente a realizar o autoexame das mamas mensalmente para detecção precoce sem necessidade de radiação profilática nesta faixa etária.",
+              B: "solicitar ultrassonografia mamária anual, visto que ela não tem histórico familiar e o exame emite menos radiação e é mais preciso para mamas densas.",
+              C: "solicitar mamografia bilateral de rastreamento com recomendação de retorno em dois anos caso o laudo seja negativo (BI-RADS 1 ou 2).",
+              D: "encaminhar a paciente para realizar biópsia axilar, pois a idade constitui fator de risco iminente, sendo a mamografia de pouco valor diagnóstico atual."
+            },
+            answer: "C",
+            justificationCorrect: "As diretrizes do Ministério da Saúde para o rastreamento do câncer de mama em mulheres de risco habitual (como a paciente descrita, sem histórico genético/familiar forte) preconizam a realização da mamografia bilateral de rastreio bienal (a cada 2 anos), destinada a mulheres assintomáticas entre a faixa etária de 50 a 69 anos.",
+            justificationDistractors: "(A) Incorreta. O autoexame das mamas não é preconizado como estratégia de saúde pública para rastreamento populacional visando à redução de mortalidade, pois falha em detectar lesões precoces impalpáveis, além de não substituir o exame físico clínico ou a mamografia.\n(B) Incorreta. A ultrassonografia de mama NÃO é método de rastreamento populacional preconizado para a população geral assintomática. Sua indicação concentra-se em complemento diagnóstico para mamas densas visibilizadas em mamografia anterior, investigação de cistos e em pacientes jovens palpando nódulos.\n(D) Incorreta. Uma biópsia é um procedimento de alta invasividade reservado para pacientes com alta suspeição clínica ou achados de imagem anormais em exames focais (BI-RADS 4 ou 5), não sendo um mecanismo diagnóstico inicial em pacientes assintomáticas sob suspeita nula."
+          },
+          {
+            id: 19,
+            text: "Mulher de 58 anos, dona de casa, acompanhada no ambulatório de mastologia após ter sido referenciada da UBS. A paciente traz laudo e imagens de mamografia realizada há duas semanas no rastreamento bianual padrão. O laudo da mamografia classifica o exame sob a classificação de BI-RADS 4, apresentando um aglomerado de microcalcificações pleomórficas em quadrante superior externo da mama direita.\n\nExame físico: mamas assintomáticas, sem nódulos dominantes detectáveis à palpação rigorosa.",
+            pivot: "O diagnóstico em potencial e o próximo passo na condução desse caso é",
+            options: {
+              A: "nódulo provavelmente benigno; repetição da mamografia em 6 meses para avaliar mudança no crescimento.",
+              B: "suspeita de malignidade (carcinoma); indicação imediata de biópsia da mama acometida (por Core Biopsy ou Mamotomia).",
+              C: "mama densa inconclusiva; solicitação de ultrassonografia com Doppler da mama direita para elucidação de fluxo.",
+              D: "câncer confirmado localmente; programação imediata de mastectomia radical seguida de radioterapia para tratamento cirúrgico curativo."
+            },
+            answer: "B",
+            justificationCorrect: "O sistema BI-RADS consolida a suspeita e guia condutas rigorosas no rastreio do câncer mamário. Um achado do tipo BI-RADS 4 denota \"suspeita de malignidade\" e, independentemente de palpação tátil clínica, exige obrigatoriamente a realização de um exame histopatológico por meio de biópsia para confirmação definitiva da neoplasia. Os métodos indicados são biópsias de fragmento (Core Biopsy) ou assistida a vácuo (Mamotomia), dependendo da indicação do serviço guiada por estereotaxia.",
+            justificationDistractors: "(A) Incorreta. Repetir exame com janela de observação semestral (6 meses) é a conduta canônica para achados BI-RADS 3 (provavelmente benigno), não se aplicando à suspeita forte categorizada pela lesão número 4.\n(C) Incorreta. Um achado inconclusivo que exigiria comparação prévia ou imagem auxiliar extra por déficit visual corresponde ao padrão da categoria BI-RADS 0.\n(D) Incorreta. A categoria que define o diagnóstico de \"Câncer confirmado/já atestado por biópsia prévia\" é a BI-RADS 6. Um achado radiográfico BI-RADS 4, por si só, é suspeito, exigindo confirmação por anátomo-patológico antes de procedimentos agressivos cirúrgicos mutiladores."
+          },
+          {
+            id: 20,
+            text: "Mulher de 31 anos, vendedora, sem comorbidades clínicas conhecidas, vem à UBS mostrar laudo do Papanicolaou realizado há 1 mês, exame que foi feito de rotina durante a coleta de material pelo enfermeiro da unidade de saúde. Relata sexarca aos 18 anos.\n\nExame físico geral e ginecológico: sem lesões verrucosas vulvares; colposcopia maciça revela colo eutrófico, orifício externo em fenda.",
+            table: {
+              headers: ["Exame", "Resultado", "Valor de referência"],
+              rows: [
+                ["Citologia oncótica cervical (Papanicolaou)", "Lesão intraepitelial escamosa de alto grau (HSIL)", "Negativo para malignidade"]
+              ]
+            },
+            pivot: "A conduta médica adequada nesse caso é",
+            options: {
+              A: "repetir o exame citopatológico em 6 meses para confirmação, por suspeitar de reação inespecífica relacionada a processo inflamatório.",
+              B: "orientar cauterização química do colo de útero em consultório com ácido tricloroacético (ATA), devido ao foco condilomatoso da etiologia HPV presumida.",
+              C: "encaminhar a paciente para a atenção secundária onde será realizada colposcopia imediata devido ao elevado risco de neoplasia maligna ou invasão.",
+              D: "solicitar exame de pesquisa de genotipagem de DNA para HPV e prescrever creme de estrogênio vaginal se as variantes não forem oncogênicas."
+            },
+            answer: "C",
+            justificationCorrect: "O rastreamento do câncer de colo uterino através do exame Papanicolaou (Citologia oncótica) visa identificar lesões precursoras causadas primariamente pela infecção do HPV oncogênico (principalmente 16 e 18). O sistema terminológico de Bethesda norteia as ações na Atenção Primária. Pacientes com laudo histopatológico indicando Lesões Intraepiteliais de Alto Grau (HSIL) já apresentam evidência grave de risco que precede imediatamente o câncer invasor. Por isso, a diretriz do INCA exige colposcopia imediata, seguida de biópsia da área de maior suspeição (teste de ácido acético/teste de Schiller).",
+            justificationDistractors: "(A) Incorreta. A repetição postergada em 6 meses (ou 12 meses) é a conduta para lesões leves e atipias suspeitas em pacientes específicas, como ASC-US ou LSIL, apostando-se na eliminação imunológica do vírus. Uma biópsia não deve ser atrasada em pacientes com HSIL pela gravidade subjacente.\n(B) Incorreta. A cauterização direta às cegas de colo uterino como tratamento empírico não é padrão. Ademais, o procedimento trata condilomas acuminados benignos de vulva e exocérvice, não uma lesão precursora de alto grau (que pode carecer de cirurgia de alta frequência - CAF/Conização).\n(D) Incorreta. A biologia molecular (genotipagem HPV) é um adjuvante laboratorial moderno que complementa o rastreio e triagem em países ricos para casos de ASC-US ou de rastreamento primário em idades adultas, mas a presença declarada de célula HSIL anula a conduta expectante, tornando a visão macroscópica pélvica da colposcopia prioridade cirúrgica absoluta."
+          }
+        ]
+      },
+      {
+        theme: "TEMA 5: VIOLÊNCIA DOMÉSTICA/SEXUAL, BIOÉTICA E SIGILO",
+        questions: [
+          {
+            id: 21,
+            text: "Menina de 15 anos, estudante, procura a Unidade Básica de Saúde desacompanhada. Em consulta reservada com a médica de família e comunidade, relata ter iniciado a vida sexual com o namorado no mês passado. Mostra-se orientada, entende plenamente as consequências de seus atos e solicita a prescrição de pílulas anticoncepcionais, exigindo segredo absoluto, \"pois se minha mãe souber, ela me expulsa de casa\".\n\nExame físico: sem alterações, desenvolvimento puberal Tanner M5 e P5.",
+            pivot: "Sob o ponto de vista da bioética pautada no Código de Ética Médica e no Estatuto da Criança e do Adolescente, a conduta adequada é",
+            options: {
+              A: "prescrever o contraceptivo em sigilo absoluto, visto que a adolescente apresenta discernimento e compreensão das informações, não havendo risco de morte envolvido que force quebra de sigilo.",
+              B: "recusar o atendimento médico presencial não acompanhado e só retomar a abordagem de controle gestacional perante a mãe, mantendo o poder familiar instituído.",
+              C: "contatar o conselho tutelar para averiguação, devido à provável denúncia oculta de violência intrafamiliar, postergando o anticoncepcional.",
+              D: "prescrever o método, desde que se registre em prontuário a notificação compulsória para o Ministério Público alertando início precoce de intercurso."
+            },
+            answer: "A",
+            justificationCorrect: "As regulamentações bioéticas, em conjunto com o Código de Ética Médica brasileiro e o Ministério da Saúde sobre a saúde do adolescente, preveem que a capacidade para tomar decisões autônomas na saúde baseia-se no discernimento da pessoa. Adolescentes (menores de 18 anos) que têm compreensão do ato de saúde e não enfrentam situação de risco vital ou dano flagrante ao próximo ou a si mesmos, têm o direito ao atendimento médico com garantia de sigilo em relação aos pais. O profissional deve sempre tentar estimular um bom diálogo intrafamiliar, mas não deve quebrar o sigilo se ela recusar e houver autonomia clara que demonstre segurança, especialmente para métodos contraceptivos e prevenção.",
+            justificationDistractors: "(B) Incorreta. Impedir o atendimento médico restringe severamente o direito fundamental do adolescente à prevenção secundária de saúde. A quebra arbitrária de sigilo causaria fuga dos adolescentes das unidades de saúde.\n(C) Incorreta. O medo materno expresso é natural do desenvolvimento repressivo sobre sexualidade de certas famílias, não configurando automaticamente indício de crime ou abuso.\n(D) Incorreta. A sexarca ocorrida de forma consensual num jovem de 15 anos (acima da idade de vulnerabilidade legal para estupro no Brasil, que é inferior a 14 anos) não configura violência a ser notificada criminalmente ou obrigatoriamente, mas demanda proteção preventiva."
+          },
+          {
+            id: 22,
+            text: "Mulher de 31 anos é levada ao setor de emergência do hospital terciário trazida pelo SAMU. Houve perfuração abdominal acidental em ambiente doméstico gerando choque hemorrágico gravíssimo. A paciente dá entrada letárgica e inconsciente, sem responder a estímulos. Seu prontuário prévio indica que é fiel de uma religião (Testemunha de Jeová) que recusa historicamente transfusão de sangue e hemoderivados. Não há nenhum termo formal datado assinado por ela junto à equipe ou familiar presente no hospital. A hemoglobina na entrada marcava 4,0 g/dL e os cirurgiões preparam-se para intervenção e infusão volumétrica, inclusive hemácias.",
+            pivot: "É correto afirmar, em relação à interface entre a autonomia clínica da paciente e as decisões bioéticas de emergência tomadas pela equipe, que",
+            options: {
+              A: "o dever de respeitar as convicções religiosas expressas em seu histórico ambulatorial preterido prevalece mesmo na ausência de representante que referende a vontade contemporânea de morrer.",
+              B: "a transfusão sanguínea em quadros eletivos prevalece se o profissional objetar a religião, devendo atestar em cartório.",
+              C: "a equipe médica está autorizada e deve intervir para estancar o sangramento e realizar a transfusão, pois perante a iminência de morte, a inconsciência anula a autonomia prévia em favor da Beneficência (preservação da vida vital).",
+              D: "os médicos devem acionar imediatamente o plantão do Ministério Público local para que o juiz de plantão determine se a intervenção transfusional quebra preceitos fundamentais previstos na lei atual."
+            },
+            answer: "C",
+            justificationCorrect: "O cenário ético de recusa de tratamento por base religiosa (ex: restrições transfusão de sangue e hemocomponentes nas Testemunhas de Jeová) traz à tona um dilema entre os princípios da Autonomia e da Beneficência. Em procedimentos médicos eletivos de pacientes adultos, mentalmente capazes, que manifestam sua oposição e recusam alternativas, a autonomia do sujeito é soberana. Contudo, em situações de Emergência Crítica na qual há \"Risco Iminente de Morte\" em que o paciente está inconsciente sem capacidade atual de consentir as consequências (e sem diretivas seguras validadas e indiscutíveis formalmente na posse dos médicos do instante vital), o Conselho Federal de Medicina defende a aplicação impositiva do princípio da Beneficência, devendo o médico focar na Preservação da Vida vital a despeito de prontuário especulativo, salvando a mulher.",
+            justificationDistractors: "(A) Incorreta. Perante emergências com perda da consciência temporal iminentes de morte, as decisões assumem o dever de preservação, não valendo deduções de prontuário ambulatorial sem defesa judicial pregressa impetrada ou representante com documentação legal taxativa e atual contra transfusão emergencial.\n(B) Incorreta. Em quadros eletivos é a autonomia do paciente que é intocável e soberana, devendo o profissional aceitar (e até declinar do caso por escusa de consciência encaminhando a outro), mas nunca transfundir forçadamente em cirurgia marcada.\n(D) Incorreta. O socorro é uma urgência vital, ocorrendo em questão de instantes. Atrasar manobras e infusões ativas sob argumentação de espera jurídica configuraria omissão de socorro irrecuperável."
+          },
+          {
+            id: 23,
+            text: "Mulher de 35 anos chega à UBS com escoriações no rosto, equimoses circulares nos braços e sangramento gengival ativo. O médico que a atende pergunta com cautela sobre a agressão. Ela confessa que foi seu companheiro durante a madrugada em fúria. A médica informa que irá preencher a ficha do Ministério da Saúde. A paciente, nervosa e aos prantos, implora para que o médico \"rasgue o documento\", pois não quer denunciá-lo à polícia sob receio do marido se vingar, apesar de admitir risco contínuo em sua convivência diária.\n\nExame físico: escoriações superficiais pálpebra esquerda e antebraços direito. Sinais vitais normais.",
+            pivot: "A conduta ética em saúde preconizada frente ao preenchimento da notificação compulsória para casos de violência contra a mulher e a denúncia policial correspondente é",
+            options: {
+              A: "não notificar o Ministério da Saúde sob hipótese alguma se a mulher se recusar, sob pena de infração do sigilo profissional, cancelando também qualquer boletim policial.",
+              B: "efetivar e assinar a notificação epidemiológica compulsória, pois a obrigação do dado para a saúde independe da queixa à autoridade policial, a qual demanda manifestação da paciente se capaz.",
+              C: "obrigar a paciente a chamar a viatura militar no consultório, pois crimes da lei Maria da Penha determinam que o médico aja como um substituto legal que deve indiciar o agressor sob detenção sem questionar a vítima.",
+              D: "preencher o registro prevaricando do seu encaminhamento vigilante, mas contatar oficiosamente um parente do agressor na tentativa de mediar uma resolução amigável intrafamiliar."
+            },
+            answer: "B",
+            justificationCorrect: "Casos suspeitos ou confirmados de violência sexual ou doméstica contra a mulher representam evento de Notificação Compulsória sob a lei brasileira (Lei 13.931/2019 e portarias do MS). Contudo, essa notificação remetida sigilosamente para vigilância em saúde não equivale a uma denúncia jurídica-penal de imediato na delegacia e é voltada aos fins estatísticos do SUS e planejamento de proteção de redes de atendimento psicológico. A notificação deve sempre ocorrer e, via de regra, o médico não pode obrigar a mulher à denúncia policial coercitiva, respeitando e aconselhando sobre a segurança em um momento de extremo pânico social e financeiro.",
+            justificationDistractors: "(A) Incorreta. A notificação pelo profissional de saúde em casos de violência contra a mulher não depende de permissão da paciente, pois ela tem caráter de acompanhamento compulsório de vigilância de agravo por lei estatal.\n(C) Incorreta. Os serviços de saúde não são entes policiais ou judiciais correcionais primários para forçar o comparecimento das autoridades sob quebra de confiança do sujeito atendido se a adulta civil clama pelo contrário e pede resguardo.\n(D) Incorreta. Prevaricar significa não cumprir um dever de ofício dolosamente. Além disso, a interferência desastrosa do médico tentando contatar o agressor causaria enorme risco de letalidade feminicida à mulher após sair do consultório."
+          },
+          {
+            id: 24,
+            text: "Mulher de 28 anos, atendida na UBS do seu bairro, refere episódios frequentes de violência doméstica há mais de três anos pelo parceiro. O médico de família e comunidade atesta o padrão do comportamento descrito do agressor: começa frequentemente com xingamentos e pequenos atritos; culmina invariavelmente em agressão física intensa nas sextas-feiras à noite; em seguida, ele implora seu perdão, promete repetidamente mudar e até traz presentes, instaurando alguns meses de harmonia no lar que logo se dissipam, num contínuo círculo vicioso que faz a vítima recuar na fuga.\n\nExame físico: sem lesões ativas hoje. Histórico de ansiedade severa.",
+            pivot: "Na abordagem multiprofissional da saúde da mulher em vulnerabilidade, a dinâmica do ciclo da violência de Walker descreve o momento de arrependimento paterno, falsas promessas de tratamento psicossocial e reatamento conjugal sob o nome clássico da fase de",
+            options: {
+              A: "lua de mel.",
+              B: "tensão ascendente compensatória.",
+              C: "catarse oblativa.",
+              D: "explosão do ato final."
+            },
+            answer: "A",
+            justificationCorrect: "O Ciclo da Violência descrito pela psicóloga Leonore Walker (frequentemente cobrado como fundamentação para o suporte de enfermagem e medicina em saúde de família) define-se em 3 fases essenciais e rotativas que ajudam o profissional a entender por que a mulher não rompe a barreira e se retrai de denúncias: A Fase 1 baseia-se na escalada de xingamentos e irritabilidade (Construção da Tensão); a Fase 2 concretiza-se no espancamento, ferimentos, estupros etc. (Explosão); e a Fase 3 é denominada popularmente e nas provas como período da \"Lua de Mel\" (Fase de Arrependimento ou Reconciliação), quando o violador busca ativamente resgatar o perdão com agrados ou manipulações de compaixão pela família, até que a Fase 1 reinicie todo o terror.",
+            justificationDistractors: "(B) Incorreta. O aumento de tensão não é caracterizado como alívio compensatório, mas sim a base de ebulição agressiva inicial.\n(C) Incorreta. Catarse oblitava é um conceito aleatório inventado na gramática de psicoterapeutas sistêmicos que não embasa o ciclo padronizado de Walker em questões de violência doméstica obstétrica.\n(D) Incorreta. O ato explosivo e violento da agressão ocorre tipicamente na fase antecedente chamada de Explosão da Tensão ou Incidente Agudo."
+          },
+          {
+            id: 25,
+            text: "Mulher de 21 anos, caixa de supermercado, é admitida no Pronto-Socorro após acionar o Serviço Móvel de Atendimento de Urgência (SAMU) e a Polícia Militar. A paciente informa ter sido estuprada há 6 horas em um terreno baldio a caminho de casa após o expediente laboral. Relata ter sido forçada ao ato, do qual ocorreram penetração vaginal profunda, ejaculado retido, hematomas musculares e lacerações por arranhadura nas costas.\n\nExame físico: lesões e hematomas condizentes, choque emocional prostrado. Coleta de vestígios genitais já acionada no IML local anexo. Sinais vitais sob PA 120 x 80 mmHg e taquicardia situacional.",
+            pivot: "Quais são os passos profiláticos recomendados na condução clínica de prevenção de Infecções Sexualmente Transmissíveis (IST) primárias não-virais que devem ser inseridas precocemente nesse momento na sala de acolhimento hospitalar?",
+            options: {
+              A: "Levofloxacino intramuscular, valaciclovir e injeção semestral intra-articular de tetraciclina.",
+              B: "Metronidazol em uso via gel vaginal por 30 dias contínuos após o trauma inflamatório.",
+              C: "Inibidores Seletivos de Recaptação Serotoninérgica até normalização da libido.",
+              D: "Penicilina benzatina intramuscular, azitromicina oral em dose única e ceftriaxona intramuscular."
+            },
+            answer: "D",
+            justificationCorrect: "Nos protocolos brasileiros padronizados pelo Ministério da Saúde após acidentes ocupacionais percutâneos ou de profilaxia por Violência Sexual consumada (estupro com ou sem ejaculação flagrante), o arsenal preventivo obrigatório engloba ISTs e vírus agudos. O tratamento profilático para ISTs não virais engloba o rastreio amplo de Chlamydia, Gonorreia, Sífilis e Tricomoníase precocemente. A tripla associação mais exigida em emergência constitui a administração de: Penicilina Benzatina (contra a profilaxia da sífilis ou tratamento curativo de sífilis incubada), Ceftriaxona IM (para a gonorreia) e Azitromicina VO em dose única (contra a clamídia e eventuais agentes menores). Ao lado destas, devem-se iniciar antirretrovirais (HIV por 28 dias), vacina contra Hepatite B (dependendo do grau imune pregresso) e contracepção de emergência oral para riscos reprodutivos.",
+            justificationDistractors: "(A) Incorreta. Nenhum protocolo nacional orienta profilaxia com quinolonas musculares, antivirais isolados não antirretrovirais e as injeções intra-articulares são procedimentos traumáticos injustificados para tecidos sistêmicos lesionados.\n(B) Incorreta. Prevenções não se fazem via vaginal isolada local de baixa ação sistêmica contra clamídia ou gonorreia oculta que rapidamente migram à cavidade intraperitoneal.\n(C) Incorreta. Os Inibidores da Recaptação de Serotonina são uma classe psiquiátrica prolongada usada em acompanhamento ambulatorial contra depressão decorrente da violência, que jamais impede profilaxias cruciais infectológicas nas primeiras 72h emergenciais de ouro em PS."
+          }
+        ]
+      }
+    ];
 
-          return (
-            <div 
-              key={key} 
-              onClick={() => handleSelect(key)}
-              className={`flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer transition-all ${stateStyles}`}
-            >
-              <div className="flex-shrink-0 mt-0.5">
-                {isSubmitted && isCorrectAnswer ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                ) : isSubmitted && isSelected ? (
-                  <XCircle className="w-5 h-5 text-rose-600" />
-                ) : (
-                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center
-                    ${isSelected ? 'border-blue-600' : 'border-slate-300'}`}
-                  >
-                    {isSelected && <div className="w-2.5 h-2.5 bg-blue-600 rounded-full" />}
-                  </div>
-                )}
-              </div>
-              <div className="flex-1">
-                <span className="font-bold mr-2 text-slate-700">({key})</span>
-                <span className={`${isSubmitted && isCorrectAnswer ? 'text-emerald-900 font-medium' : 'text-slate-700'}`}>
-                  {text}
-                </span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+    // --- ESTADO DA APLICAÇÃO ---
+    const appState = {};
+    quizData.forEach(t => {
+      t.questions.forEach(q => {
+        appState[q.id] = { selectedOpt: null, isSubmitted: false };
+      });
+    });
 
-      {/* Ações e Feedback */}
-      {!isSubmitted ? (
-        <button 
-          onClick={handleSubmit}
-          disabled={!selectedOpt}
-          className={`w-full py-3 rounded-lg font-bold text-white transition-colors
-            ${selectedOpt ? 'bg-blue-600 hover:bg-blue-700 shadow-md' : 'bg-slate-300 cursor-not-allowed'}`}
-        >
-          Confirmar Resposta
-        </button>
-      ) : (
-        <div className="mt-6 space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-          {/* Gabarito Alerta */}
-          <div className={`p-4 rounded-lg flex items-start gap-3 ${selectedOpt === question.answer ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
-            {selectedOpt === question.answer ? <CheckCircle2 className="w-6 h-6 mt-0.5" /> : <XCircle className="w-6 h-6 mt-0.5" />}
-            <div>
-              <p className="font-bold text-lg">GABARITO: {question.answer}</p>
-              <p className="text-sm opacity-90">
-                {selectedOpt === question.answer ? 'Excelente! Você acertou a questão.' : `Você marcou a alternativa ${selectedOpt}. A resposta correta é a ${question.answer}.`}
-              </p>
-            </div>
-          </div>
+    // --- ÍCONES SVG ---
+    const icons = {
+      checkCircleOutline: `<svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`,
+      xCircleOutline: `<svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`,
+      checkCircleLg: `<svg class="w-6 h-6 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`,
+      xCircleLg: `<svg class="w-6 h-6 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`,
+      bookOpen: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>`,
+      alertCircle: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
+    };
 
-          {/* Justificativa Correta */}
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-5">
-            <div className="flex items-center gap-2 mb-2 text-blue-800 font-bold">
-              <BookOpen className="w-5 h-5" />
-              JUSTIFICATIVA DA CORRETA
-            </div>
-            <p className="text-slate-700 text-sm md:text-base leading-relaxed">
-              {question.justificationCorrect}
-            </p>
-          </div>
-
-          {/* Justificativa das Distratoras */}
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-5">
-            <div className="flex items-center gap-2 mb-2 text-slate-700 font-bold">
-              <AlertCircle className="w-5 h-5" />
-              JUSTIFICATIVA DAS DISTRATORAS
-            </div>
-            <p className="text-slate-600 text-sm leading-relaxed whitespace-pre-wrap">
-              {question.justificationDistractors}
-            </p>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
-export default function App() {
-  return (
-    <div className="min-h-screen bg-slate-100 text-slate-900 font-sans selection:bg-blue-200">
+    // --- FUNÇÕES DE RENDERIZAÇÃO ---
+    function renderTable(table) {
+      if (!table) return '';
       
-      {/* Navbar Superior */}
-      <header className="bg-blue-900 text-white py-6 px-4 shadow-lg sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">ENAMED</h1>
-            <p className="text-blue-200 text-sm md:text-base font-medium mt-1">
-              Banco de Questões: Planejamento Familiar e Saúde da Mulher
-            </p>
-          </div>
-          <Award className="w-10 h-10 text-blue-300 opacity-80 hidden sm:block" />
-        </div>
-      </header>
+      const thead = table.headers.map(h => `<th class="px-4 py-3 text-left font-semibold text-slate-700">${h}</th>`).join('');
+      const tbody = table.rows.map(row => {
+        const cells = row.map(cell => `<td class="px-4 py-3 text-slate-600">${cell}</td>`).join('');
+        return `<tr>${cells}</tr>`;
+      }).join('');
 
-      {/* Conteúdo Principal */}
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      return `
+        <div class="overflow-x-auto my-4 border border-slate-200 rounded-lg shadow-sm">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50"><tr>${thead}</tr></thead>
+            <tbody class="bg-white divide-y divide-slate-200">${tbody}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderQuestionCard(question) {
+      const state = appState[question.id];
+      const { selectedOpt, isSubmitted } = state;
+      
+      const tableHtml = renderTable(question.table);
+
+      // Gerar opções
+      const optionsHtml = Object.entries(question.options).map(([key, text]) => {
+        const isSelected = selectedOpt === key;
+        const isCorrectAnswer = question.answer === key;
         
-        <div className="bg-white rounded-lg shadow p-6 mb-10 border-l-4 border-blue-500">
-          <h2 className="text-xl font-bold mb-2">Instruções</h2>
-          <p className="text-slate-600">
-            Este aplicativo contém 25 questões no formato oficial do Exame Nacional de Avaliação da Formação Médica (ENAMED), divididas por áreas temáticas. Leia atentamente a vinheta clínica, escolha a conduta mais adequada e clique em "Confirmar Resposta" para acessar as justificativas detalhadas.
-          </p>
+        let stateStyles = "border-slate-200 hover:border-blue-400 hover:bg-blue-50";
+        let iconHtml = `<div class="w-5 h-5 rounded-full border-2 flex items-center justify-center border-slate-300"></div>`;
+
+        if (isSelected && !isSubmitted) {
+          stateStyles = "border-blue-600 bg-blue-50 ring-1 ring-blue-600";
+          iconHtml = `<div class="w-5 h-5 rounded-full border-2 flex items-center justify-center border-blue-600"><div class="w-2.5 h-2.5 bg-blue-600 rounded-full"></div></div>`;
+        } else if (isSubmitted) {
+          if (isCorrectAnswer) {
+            stateStyles = "border-emerald-500 bg-emerald-50";
+            iconHtml = icons.checkCircleOutline;
+          } else if (isSelected && !isCorrectAnswer) {
+            stateStyles = "border-rose-500 bg-rose-50 opacity-70";
+            iconHtml = icons.xCircleOutline;
+          } else {
+            stateStyles = "border-slate-200 opacity-50";
+          }
+        }
+
+        const textClass = (isSubmitted && isCorrectAnswer) ? 'text-emerald-900 font-medium' : 'text-slate-700';
+
+        return `
+          <div data-qid="${question.id}" data-opt="${key}"
+               class="option-btn flex items-start gap-3 p-4 border-2 rounded-lg ${isSubmitted ? 'cursor-default' : 'cursor-pointer'} transition-all ${stateStyles}">
+            <div class="flex-shrink-0 mt-0.5">${iconHtml}</div>
+            <div class="flex-1">
+              <span class="font-bold mr-2 text-slate-700">(${key})</span>
+              <span class="${textClass}">${text}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Gerar área de ação / Feedback
+      let actionHtml = '';
+      if (!isSubmitted) {
+        const btnClass = selectedOpt ? 'bg-blue-600 hover:bg-blue-700 shadow-md cursor-pointer' : 'bg-slate-300 cursor-not-allowed';
+        actionHtml = `<button data-qid="${question.id}" class="submit-btn w-full py-3 rounded-lg font-bold text-white transition-colors ${btnClass}" ${!selectedOpt ? 'disabled' : ''}>Confirmar Resposta</button>`;
+      } else {
+        const isCorrect = selectedOpt === question.answer;
+        const alertClass = isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
+        const alertIcon = isCorrect ? icons.checkCircleLg : icons.xCircleLg;
+        const alertText = isCorrect ? 'Excelente! Você acertou a questão.' : `Você marcou a alternativa ${selectedOpt}. A resposta correta é a ${question.answer}.`;
+
+        actionHtml = `
+          <div class="mt-6 space-y-4 animate-in">
+            <div class="p-4 rounded-lg flex items-start gap-3 ${alertClass}">
+              ${alertIcon}
+              <div>
+                <p class="font-bold text-lg">GABARITO: ${question.answer}</p>
+                <p class="text-sm opacity-90">${alertText}</p>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-5">
+              <div class="flex items-center gap-2 mb-2 text-blue-800 font-bold">
+                ${icons.bookOpen}
+                JUSTIFICATIVA DA CORRETA
+              </div>
+              <p class="text-slate-700 text-sm md:text-base leading-relaxed">${question.justificationCorrect.replace(/\n/g, '<br/>')}</p>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-5">
+              <div class="flex items-center gap-2 mb-2 text-slate-700 font-bold">
+                ${icons.alertCircle}
+                JUSTIFICATIVA DAS DISTRATORAS
+              </div>
+              <p class="text-slate-600 text-sm leading-relaxed whitespace-pre-wrap">${question.justificationDistractors}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div id="question-${question.id}" class="bg-white rounded-xl shadow-md border border-slate-200 p-6 mb-8 transition-all">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="bg-blue-600 text-white font-bold px-3 py-1 rounded-md text-sm">
+              QUESTÃO ${question.id}
+            </div>
+          </div>
+          <div class="text-slate-800 text-base leading-relaxed mb-4 whitespace-pre-wrap">${question.text}</div>
+          ${tableHtml}
+          <div class="font-bold text-slate-900 mb-6 text-lg">${question.pivot}</div>
+          <div class="space-y-3 mb-6">${optionsHtml}</div>
+          ${actionHtml}
         </div>
+      `;
+    }
 
-        {/* Mapeamento dos Temas */}
-        {quizData.map((themeGroup, index) => (
-          <section key={index} className="mb-12">
-            <div className="flex items-center gap-2 mb-6">
-              <div className="bg-blue-800 w-2 h-8 rounded-full"></div>
-              <h2 className="text-xl md:text-2xl font-bold text-slate-800">{themeGroup.theme}</h2>
+    function renderApp() {
+      const container = document.getElementById('app-container');
+      let html = '';
+
+      quizData.forEach((themeGroup) => {
+        html += `
+          <section class="mb-12">
+            <div class="flex items-center gap-2 mb-6">
+              <div class="bg-blue-800 w-2 h-8 rounded-full"></div>
+              <h2 class="text-xl md:text-2xl font-bold text-slate-800">${themeGroup.theme}</h2>
             </div>
-            
-            <div className="space-y-6">
-              {themeGroup.questions.map((q) => (
-                <QuestionCard key={q.id} question={q} />
-              ))}
-            </div>
-          </section>
-        ))}
+            <div class="space-y-6">
+        `;
 
-        {/* Rodapé */}
-        <footer className="text-center py-10 text-slate-500 text-sm border-t border-slate-300 mt-12">
-          <p>Preparatório ENAMED • Desenvolvido com base no material de estudos providenciado.</p>
-        </footer>
+        themeGroup.questions.forEach(q => {
+          html += renderQuestionCard(q);
+        });
 
-      </main>
-    </div>
-  );
-}
+        html += `</div></section>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function updateQuestionCard(qId) {
+      const qCard = document.getElementById(`question-${qId}`);
+      if (qCard) {
+        let targetQ = null;
+        quizData.forEach(t => t.questions.forEach(q => { if(q.id === qId) targetQ = q; }));
+        if (targetQ) {
+          qCard.outerHTML = renderQuestionCard(targetQ);
+        }
+      }
+    }
+
+    // --- INICIALIZAÇÃO E EVENTOS ---
+    document.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+
+      document.getElementById('app-container').addEventListener('click', (e) => {
+        // Lidar com clique nas opções
+        const optBtn = e.target.closest('.option-btn');
+        if (optBtn) {
+          const qId = parseInt(optBtn.dataset.qid);
+          const optKey = optBtn.dataset.opt;
+          if (!appState[qId].isSubmitted) {
+            appState[qId].selectedOpt = optKey;
+            updateQuestionCard(qId);
+          }
+          return;
+        }
+
+        // Lidar com clique no botão Confirmar
+        const subBtn = e.target.closest('.submit-btn');
+        if (subBtn && !subBtn.disabled) {
+          const qId = parseInt(subBtn.dataset.qid);
+          if (appState[qId].selectedOpt && !appState[qId].isSubmitted) {
+            appState[qId].isSubmitted = true;
+            updateQuestionCard(qId);
+          }
+          return;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
